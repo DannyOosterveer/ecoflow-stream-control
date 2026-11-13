@@ -1,0 +1,50 @@
+{
+  "entity": {
+    "select": {
+      "mode": {
+        "default": "mdi:home-battery"
+      }
+    },
+    "number": {
+      "charge_power": {
+        "default": "mdi:battery-charging"
+      },
+      "discharge_power": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "house_limit": {
+        "default": "mdi:battery-arrow-down"
+      },
+      "cheap_quarters": {
+        "default": "mdi:cash-minus"
+      },
+      "expensive_quarters": {
+        "default": "mdi:cash-plus"
+      }
+    },
+    "sensor": {
+      "active_step": {
+        "default": "mdi:state-machine"
+      },
+      "target_power": {
+        "default": "mdi:target"
+      },
+      "schedule": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "binary_sensor": {
+      "cheap_period": {
+        "default": "mdi:cash-minus"
+      },
+      "expensive_period": {
+        "default": "mdi:cash-plus"
+      }
+    },
+    "switch": {
+      "enabled": {
+        "default": "mdi:robot"
+      }
+    }
+  }
+}

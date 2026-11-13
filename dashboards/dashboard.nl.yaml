@@ -1,0 +1,305 @@
+# Dashboard voor EcoFlow STREAM Control.
+# Tip: zet bij de vermogenssensoren van de officiële integratie de weergaveprecisie op 0
+# (entiteit > tandwiel > Weergaveprecisie), anders staat er 3,00 W.
+# Plakken: Instellingen > Dashboards > dashboard toevoegen > ⋮ > Ruwe configuratie-editor.
+# De entiteiten ecoflow_stream_system_* komen uit de officiële EcoFlow-integratie op een
+# Nederlandstalige Home Assistant. Heten ze bij jou anders, pas ze dan hier aan.
+# De prijsgrafieken hebben apexcharts-card nodig (HACS > Frontend).
+views:
+  - title: EcoFlow STREAM
+    path: stream
+    icon: mdi:home-battery
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bediening
+            icon: mdi:tune
+          - type: tile
+            entity: switch.ecoflow_stream_control_enabled
+            name: Regeling actief
+            grid_options: {columns: 12}
+          - type: tile
+            entity: select.ecoflow_stream_control_mode
+            name: Modus
+            features:
+              - type: select-options
+            grid_options: {columns: 12}
+          - type: entities
+            entities:
+              - entity: number.ecoflow_stream_control_charge_power
+                name: Laadvermogen
+              - entity: number.ecoflow_stream_control_discharge_power
+                name: Ontlaadvermogen naar net
+              - entity: number.ecoflow_stream_control_house_limit
+                name: "Limiet bij huis volgen (0 = geen)"
+            grid_options: {columns: 12}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Nu
+            icon: mdi:flash
+          - type: gauge
+            entity: sensor.ecoflow_stream_system_s2_systeem_soc
+            name: Batterij
+            min: 0
+            max: 100
+            severity: {green: 40, yellow: 15, red: 0}
+            grid_options: {columns: 6}
+          - type: gauge
+            entity: sensor.ecoflow_stream_system_s2_systeembatterijvermogen
+            name: "Laadvermogen"
+            min: -2700
+            max: 2700
+            needle: true
+            segments:
+              - from: -2700
+                color: "#fb8c00"
+              - from: -15
+                color: "#9e9e9e"
+              - from: 15
+                color: "#43a047"
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_systeemnetvermogen
+            name: "Net (+ import)"
+            icon: mdi:transmission-tower
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_systeemverbruiksvermogen
+            name: Huisverbruik
+            icon: mdi:home-lightning-bolt
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_systeem_pv_vermogen
+            name: Zon
+            icon: mdi:solar-power
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_schedule
+            name: Prijs nu
+            icon: mdi:cash
+            state_content: [price, state]
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_active_step
+            name: Actieve stap
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_target_power
+            name: Doelvermogen
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Totalen
+            icon: mdi:counter
+          - type: entities
+            entities:
+              - entity: sensor.ecoflow_stream_system_s4_batterij_laadenergie_totaal
+                name: Geladen
+              - entity: sensor.ecoflow_stream_system_s4_batterij_ontlaadenergie_totaal
+                name: Ontladen
+              - entity: sensor.ecoflow_stream_system_s4_zonne_energie_totaal
+                name: Zon
+              - entity: sensor.ecoflow_stream_system_s4_net_importenergie_totaal
+                name: Net import
+              - entity: sensor.ecoflow_stream_system_s4_net_exportenergie_totaal
+                name: Net export
+              - entity: sensor.ecoflow_stream_system_s4_huisverbruik_totaal
+                name: Huisverbruik
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: "Prijsplanning vandaag"
+            icon: mdi:chart-bar
+            grid_options: {columns: full}
+          - type: custom:apexcharts-card
+            graph_span: 24h
+            span:
+              start: day
+            update_interval: 5min
+            now:
+              show: true
+            header:
+              show: false
+            apex_config:
+              chart:
+                height: 180px
+              legend:
+                show: false
+              plotOptions:
+                bar:
+                  columnWidth: 85%
+              tooltip:
+                x:
+                  format: HH:mm
+              yaxis:
+                - decimalsInFloat: 0
+                  forceNiceScale: true
+            series:
+              - entity: sensor.ecoflow_stream_control_schedule
+                name: Prijs
+                type: column
+                float_precision: 3
+                show:
+                  in_header: false
+                  legend_value: false
+                data_generator: |
+                  const now = Date.now();
+                  const colors = { cheap: "46,125,50", expensive: "198,40,40", normal: "144,164,174" };
+                  return (entity.attributes.today || []).map((slot) => {
+                    const past = new Date(slot.end).getTime() <= now;
+                    return {
+                      x: new Date(slot.start).getTime(),
+                      y: slot.price,
+                      fillColor: `rgba(${colors[slot.kind] || colors.normal},${past ? 0.3 : 1})`,
+                    };
+                  });
+            grid_options: {columns: full}
+          - type: heading
+            heading: Prijsplanning morgen
+            icon: mdi:chart-bar
+            grid_options: {columns: full}
+          - type: custom:apexcharts-card
+            graph_span: 24h
+            span:
+              start: day
+              offset: +1d
+            update_interval: 5min
+            now:
+              show: false
+            header:
+              show: false
+            apex_config:
+              chart:
+                height: 180px
+              legend:
+                show: false
+              plotOptions:
+                bar:
+                  columnWidth: 85%
+              tooltip:
+                x:
+                  format: HH:mm
+              yaxis:
+                - decimalsInFloat: 0
+                  forceNiceScale: true
+            series:
+              - entity: sensor.ecoflow_stream_control_schedule
+                name: Prijs
+                type: column
+                float_precision: 3
+                show:
+                  in_header: false
+                  legend_value: false
+                data_generator: |
+                  const now = Date.now();
+                  const colors = { cheap: "46,125,50", expensive: "198,40,40", normal: "144,164,174" };
+                  return (entity.attributes.tomorrow || []).map((slot) => {
+                    const past = new Date(slot.end).getTime() <= now;
+                    return {
+                      x: new Date(slot.start).getTime(),
+                      y: slot.price,
+                      fillColor: `rgba(${colors[slot.kind] || colors.normal},${past ? 0.3 : 1})`,
+                    };
+                  });
+            grid_options: {columns: full}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Planning instellen
+            icon: mdi:calendar-clock
+          - type: entities
+            entities:
+              - entity: binary_sensor.ecoflow_stream_control_cheap_period
+                name: Nu goedkoop kwartier
+              - entity: binary_sensor.ecoflow_stream_control_expensive_period
+                name: Nu duur kwartier
+              - entity: number.ecoflow_stream_control_cheap_quarters
+                name: Goedkope kwartieren per dag
+              - entity: number.ecoflow_stream_control_expensive_quarters
+                name: Dure kwartieren per dag
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Verloop 24 uur
+            icon: mdi:chart-line
+            grid_options: {columns: full}
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ecoflow_stream_system_s2_systeembatterijvermogen
+                name: Batterij
+              - entity: sensor.ecoflow_stream_system_s2_systeemnetvermogen
+                name: "Net (+ import)"
+              - entity: sensor.ecoflow_stream_system_s2_systeemverbruiksvermogen
+                name: Huisverbruik
+            grid_options: {columns: 12}
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ecoflow_stream_system_s2_systeem_soc
+                name: "Batterij %"
+            grid_options: {columns: 12}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Batterij-instellingen
+            icon: mdi:battery-heart-variant
+          - type: entities
+            entities:
+              - entity: number.ecoflow_stream_system_s3_backup_reservepercentage
+                name: Backup-reserve
+              - entity: number.ecoflow_stream_system_s3_soc_ondergrens
+                name: SOC ondergrens
+              - entity: number.ecoflow_stream_system_s3_soc_bovengrens
+                name: SOC bovengrens
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Uitleg modi
+            icon: mdi:help-circle-outline
+            grid_options: {columns: full}
+          - type: markdown
+            content: |-
+              **EcoFlow zelf**: de app regelt (zelfconsumptie).
+              **Stil**: de batterij doet niets.
+              **Laden**: laadt op het ingestelde vermogen.
+              **Ontladen (huis volgen)**: dekt het huisverbruik, zonder terugleveren.
+              **Ontladen naar net**: ontlaadt op het ingestelde vermogen en levert het overschot terug.
+              **Zon-overschot laden**: laadt alleen wat anders het net op gaat (bijsturing per 30 s, het laadvermogen is het maximum).
+              **Slim (nul op de meter)**: laadt op overschot en dekt verder het huis.
+              **Dynamisch handelen**: laden in goedkope kwartieren, naar het net ontladen in dure, anders stil.
+              **Dynamisch handelen + huis volgen**: idem, maar buiten die kwartieren het huis dekken.
+              **Dynamisch + huis volgen**: laden in goedkope kwartieren, verder het huis dekken.
+              **Dynamisch + huis in dure uren**: laden in goedkope kwartieren, het huis alleen in dure kwartieren dekken.
+
+              Staat **Regeling actief** uit, dan houdt de batterij zijn laatste opdracht en schrijft de integratie niets meer.
+            grid_options: {columns: full}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Techniek
+            icon: mdi:cog-outline
+          - type: entities
+            entities:
+              - entity: select.ecoflow_stream_system_s3_regelpunt
+                name: "Regelpunt (0 = EcoFlow, 1 = batterij)"
+              - entity: number.ecoflow_stream_system_s3_batterij_doelvermogen
+                name: Doelvermogen apparaat
+              - entity: number.ecoflow_stream_system_s3_batterij_ontlaadvermogenlimiet
+                name: Ontlaadlimiet apparaat
+              - entity: number.ecoflow_stream_system_s3_batterij_laadvermogenlimiet
+                name: Laadlimiet apparaat
+              - entity: sensor.ecoflow_stream_system_s1_huidig_aantal_systeemstoringen
+                name: Storingen
+            grid_options: {columns: 12}

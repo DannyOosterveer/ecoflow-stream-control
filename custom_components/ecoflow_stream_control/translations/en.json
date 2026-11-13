@@ -1,0 +1,126 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EcoFlow STREAM Control",
+        "description": "Choose the STREAM system from the official EcoFlow integration. The entities are found automatically. The price sensor is only needed for the dynamic modes.",
+        "data": {
+          "device_id": "STREAM system",
+          "price_entity": "Price sensor (optional)"
+        },
+        "data_description": {
+          "price_entity": "A sensor that lists its prices in an attribute, such as Nord Pool (raw_today), ENTSO-e or Frank Energie."
+        }
+      },
+      "manual": {
+        "title": "Choose the entities",
+        "description": "No STREAM system from the official EcoFlow integration (version 1.3.1 or newer) was recognised. Pick the entities yourself.",
+        "data": {
+          "control_point": "Control point (select)",
+          "target": "Battery target power",
+          "discharge_limit": "Battery discharge power limit",
+          "charge_limit": "Battery charge power limit",
+          "grid_power": "System grid power",
+          "battery_power": "System battery power",
+          "charge_capacity": "Battery charge capability (optional)",
+          "discharge_capacity": "Battery discharge capability (optional)",
+          "price_entity": "Price sensor (optional)"
+        },
+        "data_description": {
+          "price_entity": "A sensor that lists its prices in an attribute, such as Nord Pool (raw_today), ENTSO-e or Frank Energie."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one STREAM system can be set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Price sensor",
+        "data": {
+          "price_entity": "Price sensor (optional)"
+        },
+        "data_description": {
+          "price_entity": "A sensor that lists its prices in an attribute, such as Nord Pool (raw_today), ENTSO-e or Frank Energie."
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "ecoflow": "EcoFlow itself",
+          "idle": "Idle",
+          "charge": "Charge",
+          "discharge_house": "Discharge (follow house)",
+          "discharge_grid": "Discharge to grid",
+          "solar_surplus": "Charge on solar surplus",
+          "smart": "Smart (zero on the meter)",
+          "dynamic_trade": "Dynamic trading",
+          "dynamic_trade_house": "Dynamic trading + follow house",
+          "dynamic_house": "Dynamic + follow house",
+          "dynamic_house_expensive": "Dynamic + house in expensive hours"
+        }
+      }
+    },
+    "number": {
+      "charge_power": {
+        "name": "Charge power"
+      },
+      "discharge_power": {
+        "name": "Discharge power to grid"
+      },
+      "house_limit": {
+        "name": "Limit when following house"
+      },
+      "cheap_quarters": {
+        "name": "Cheap quarters per day"
+      },
+      "expensive_quarters": {
+        "name": "Expensive quarters per day"
+      }
+    },
+    "sensor": {
+      "active_step": {
+        "name": "Active step",
+        "state": {
+          "ecoflow": "EcoFlow itself",
+          "idle": "Idle",
+          "charge": "Charging",
+          "solar": "Charging on solar surplus",
+          "house": "Following the house",
+          "grid": "Discharging to grid",
+          "disabled": "Control off"
+        }
+      },
+      "target_power": {
+        "name": "Target power"
+      },
+      "schedule": {
+        "name": "Price plan",
+        "state": {
+          "normal": "Normal",
+          "cheap": "Cheap",
+          "expensive": "Expensive"
+        }
+      }
+    },
+    "binary_sensor": {
+      "cheap_period": {
+        "name": "Cheap quarter"
+      },
+      "expensive_period": {
+        "name": "Expensive quarter"
+      }
+    },
+    "switch": {
+      "enabled": {
+        "name": "Control active"
+      }
+    }
+  }
+}

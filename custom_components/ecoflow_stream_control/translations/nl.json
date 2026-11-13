@@ -1,0 +1,126 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EcoFlow STREAM Control",
+        "description": "Kies het STREAM-systeem uit de officiële EcoFlow-integratie. De entiteiten worden automatisch gevonden. De prijssensor is alleen nodig voor de dynamische modi.",
+        "data": {
+          "device_id": "STREAM-systeem",
+          "price_entity": "Prijssensor (optioneel)"
+        },
+        "data_description": {
+          "price_entity": "Een sensor die zijn prijzen als lijst in een attribuut heeft, zoals Nord Pool (raw_today), ENTSO-e of Frank Energie."
+        }
+      },
+      "manual": {
+        "title": "Kies de entiteiten",
+        "description": "Er is geen STREAM-systeem uit de officiële EcoFlow-integratie (versie 1.3.1 of nieuwer) herkend. Kies de entiteiten zelf.",
+        "data": {
+          "control_point": "Regelpunt (select)",
+          "target": "Batterij doelvermogen",
+          "discharge_limit": "Batterij ontlaadvermogenlimiet",
+          "charge_limit": "Batterij laadvermogenlimiet",
+          "grid_power": "Systeemnetvermogen",
+          "battery_power": "Systeembatterijvermogen",
+          "charge_capacity": "Batterij laadcapaciteit (optioneel)",
+          "discharge_capacity": "Batterij ontlaadcapaciteit (optioneel)",
+          "price_entity": "Prijssensor (optioneel)"
+        },
+        "data_description": {
+          "price_entity": "Een sensor die zijn prijzen als lijst in een attribuut heeft, zoals Nord Pool (raw_today), ENTSO-e of Frank Energie."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Er kan maar één STREAM-systeem worden ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Prijssensor",
+        "data": {
+          "price_entity": "Prijssensor (optioneel)"
+        },
+        "data_description": {
+          "price_entity": "Een sensor die zijn prijzen als lijst in een attribuut heeft, zoals Nord Pool (raw_today), ENTSO-e of Frank Energie."
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "ecoflow": "EcoFlow zelf",
+          "idle": "Stil",
+          "charge": "Laden",
+          "discharge_house": "Ontladen (huis volgen)",
+          "discharge_grid": "Ontladen naar net",
+          "solar_surplus": "Zon-overschot laden",
+          "smart": "Slim (nul op de meter)",
+          "dynamic_trade": "Dynamisch handelen",
+          "dynamic_trade_house": "Dynamisch handelen + huis volgen",
+          "dynamic_house": "Dynamisch + huis volgen",
+          "dynamic_house_expensive": "Dynamisch + huis in dure uren"
+        }
+      }
+    },
+    "number": {
+      "charge_power": {
+        "name": "Laadvermogen"
+      },
+      "discharge_power": {
+        "name": "Ontlaadvermogen naar net"
+      },
+      "house_limit": {
+        "name": "Limiet bij huis volgen"
+      },
+      "cheap_quarters": {
+        "name": "Goedkope kwartieren per dag"
+      },
+      "expensive_quarters": {
+        "name": "Dure kwartieren per dag"
+      }
+    },
+    "sensor": {
+      "active_step": {
+        "name": "Actieve stap",
+        "state": {
+          "ecoflow": "EcoFlow zelf",
+          "idle": "Stil",
+          "charge": "Laden",
+          "solar": "Laden op zon-overschot",
+          "house": "Huis volgen",
+          "grid": "Ontladen naar net",
+          "disabled": "Regeling uit"
+        }
+      },
+      "target_power": {
+        "name": "Doelvermogen"
+      },
+      "schedule": {
+        "name": "Prijsplanning",
+        "state": {
+          "normal": "Normaal",
+          "cheap": "Goedkoop",
+          "expensive": "Duur"
+        }
+      }
+    },
+    "binary_sensor": {
+      "cheap_period": {
+        "name": "Goedkoop kwartier"
+      },
+      "expensive_period": {
+        "name": "Duur kwartier"
+      }
+    },
+    "switch": {
+      "enabled": {
+        "name": "Regeling actief"
+      }
+    }
+  }
+}

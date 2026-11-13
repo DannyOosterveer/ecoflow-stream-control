@@ -1,0 +1,305 @@
+# Dashboard for EcoFlow STREAM Control.
+# Tip: set the display precision of the power sensors of the official integration to 0
+# (entity > cog > Display precision), otherwise you get 3.00 W.
+# Paste: Settings > Dashboards > add dashboard > ⋮ > Raw configuration editor.
+# The ecoflow_stream_system_* entities come from the official EcoFlow integration on an
+# English Home Assistant. If yours are named differently, change them here.
+# The price charts need apexcharts-card (HACS > Frontend).
+views:
+  - title: EcoFlow STREAM
+    path: stream
+    icon: mdi:home-battery
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Controls
+            icon: mdi:tune
+          - type: tile
+            entity: switch.ecoflow_stream_control_enabled
+            name: Control active
+            grid_options: {columns: 12}
+          - type: tile
+            entity: select.ecoflow_stream_control_mode
+            name: Mode
+            features:
+              - type: select-options
+            grid_options: {columns: 12}
+          - type: entities
+            entities:
+              - entity: number.ecoflow_stream_control_charge_power
+                name: Charge power
+              - entity: number.ecoflow_stream_control_discharge_power
+                name: Discharge power to grid
+              - entity: number.ecoflow_stream_control_house_limit
+                name: "Limit when following house (0 = none)"
+            grid_options: {columns: 12}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Now
+            icon: mdi:flash
+          - type: gauge
+            entity: sensor.ecoflow_stream_system_s2_system_soc
+            name: Battery
+            min: 0
+            max: 100
+            severity: {green: 40, yellow: 15, red: 0}
+            grid_options: {columns: 6}
+          - type: gauge
+            entity: sensor.ecoflow_stream_system_s2_system_battery_power
+            name: "Charging power"
+            min: -2700
+            max: 2700
+            needle: true
+            segments:
+              - from: -2700
+                color: "#fb8c00"
+              - from: -15
+                color: "#9e9e9e"
+              - from: 15
+                color: "#43a047"
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_system_grid_power
+            name: "Grid (+ import)"
+            icon: mdi:transmission-tower
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_system_consumption_power
+            name: Home consumption
+            icon: mdi:home-lightning-bolt
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_system_s2_system_pv_power
+            name: Solar
+            icon: mdi:solar-power
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_schedule
+            name: Price now
+            icon: mdi:cash
+            state_content: [price, state]
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_active_step
+            name: Active step
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.ecoflow_stream_control_target_power
+            name: Target power
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Totals
+            icon: mdi:counter
+          - type: entities
+            entities:
+              - entity: sensor.ecoflow_stream_system_s4_battery_charge_energy_total
+                name: Charged
+              - entity: sensor.ecoflow_stream_system_s4_battery_discharge_energy_total
+                name: Discharged
+              - entity: sensor.ecoflow_stream_system_s4_solar_energy_total
+                name: Solar
+              - entity: sensor.ecoflow_stream_system_s4_grid_import_energy_total
+                name: Grid import
+              - entity: sensor.ecoflow_stream_system_s4_grid_export_energy_total
+                name: Grid export
+              - entity: sensor.ecoflow_stream_system_s4_home_consumption_total
+                name: Home consumption
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: "Price plan today"
+            icon: mdi:chart-bar
+            grid_options: {columns: full}
+          - type: custom:apexcharts-card
+            graph_span: 24h
+            span:
+              start: day
+            update_interval: 5min
+            now:
+              show: true
+            header:
+              show: false
+            apex_config:
+              chart:
+                height: 180px
+              legend:
+                show: false
+              plotOptions:
+                bar:
+                  columnWidth: 85%
+              tooltip:
+                x:
+                  format: HH:mm
+              yaxis:
+                - decimalsInFloat: 0
+                  forceNiceScale: true
+            series:
+              - entity: sensor.ecoflow_stream_control_schedule
+                name: Price
+                type: column
+                float_precision: 3
+                show:
+                  in_header: false
+                  legend_value: false
+                data_generator: |
+                  const now = Date.now();
+                  const colors = { cheap: "46,125,50", expensive: "198,40,40", normal: "144,164,174" };
+                  return (entity.attributes.today || []).map((slot) => {
+                    const past = new Date(slot.end).getTime() <= now;
+                    return {
+                      x: new Date(slot.start).getTime(),
+                      y: slot.price,
+                      fillColor: `rgba(${colors[slot.kind] || colors.normal},${past ? 0.3 : 1})`,
+                    };
+                  });
+            grid_options: {columns: full}
+          - type: heading
+            heading: Price plan tomorrow
+            icon: mdi:chart-bar
+            grid_options: {columns: full}
+          - type: custom:apexcharts-card
+            graph_span: 24h
+            span:
+              start: day
+              offset: +1d
+            update_interval: 5min
+            now:
+              show: false
+            header:
+              show: false
+            apex_config:
+              chart:
+                height: 180px
+              legend:
+                show: false
+              plotOptions:
+                bar:
+                  columnWidth: 85%
+              tooltip:
+                x:
+                  format: HH:mm
+              yaxis:
+                - decimalsInFloat: 0
+                  forceNiceScale: true
+            series:
+              - entity: sensor.ecoflow_stream_control_schedule
+                name: Price
+                type: column
+                float_precision: 3
+                show:
+                  in_header: false
+                  legend_value: false
+                data_generator: |
+                  const now = Date.now();
+                  const colors = { cheap: "46,125,50", expensive: "198,40,40", normal: "144,164,174" };
+                  return (entity.attributes.tomorrow || []).map((slot) => {
+                    const past = new Date(slot.end).getTime() <= now;
+                    return {
+                      x: new Date(slot.start).getTime(),
+                      y: slot.price,
+                      fillColor: `rgba(${colors[slot.kind] || colors.normal},${past ? 0.3 : 1})`,
+                    };
+                  });
+            grid_options: {columns: full}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Plan settings
+            icon: mdi:calendar-clock
+          - type: entities
+            entities:
+              - entity: binary_sensor.ecoflow_stream_control_cheap_period
+                name: Cheap quarter now
+              - entity: binary_sensor.ecoflow_stream_control_expensive_period
+                name: Expensive quarter now
+              - entity: number.ecoflow_stream_control_cheap_quarters
+                name: Cheap quarters per day
+              - entity: number.ecoflow_stream_control_expensive_quarters
+                name: Expensive quarters per day
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Last 24 hours
+            icon: mdi:chart-line
+            grid_options: {columns: full}
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ecoflow_stream_system_s2_system_battery_power
+                name: Battery
+              - entity: sensor.ecoflow_stream_system_s2_system_grid_power
+                name: "Grid (+ import)"
+              - entity: sensor.ecoflow_stream_system_s2_system_consumption_power
+                name: Home consumption
+            grid_options: {columns: 12}
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ecoflow_stream_system_s2_system_soc
+                name: "Battery %"
+            grid_options: {columns: 12}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Battery settings
+            icon: mdi:battery-heart-variant
+          - type: entities
+            entities:
+              - entity: number.ecoflow_stream_system_s3_backup_reserve_ratio
+                name: Backup reserve
+              - entity: number.ecoflow_stream_system_s3_soc_lower_limit
+                name: SOC lower limit
+              - entity: number.ecoflow_stream_system_s3_soc_upper_limit
+                name: SOC upper limit
+            grid_options: {columns: 12}
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Modes explained
+            icon: mdi:help-circle-outline
+            grid_options: {columns: full}
+          - type: markdown
+            content: |-
+              **EcoFlow itself**: the app is in control (self-consumption).
+              **Idle**: the battery does nothing.
+              **Charge**: charges at the set power.
+              **Discharge (follow house)**: covers the home consumption, without exporting.
+              **Discharge to grid**: discharges at the set power and exports the surplus.
+              **Charge on solar surplus**: charges only what would otherwise be exported (adjusted every 30 s, the charge power is the maximum).
+              **Smart (zero on the meter)**: charges on surplus and otherwise covers the house.
+              **Dynamic trading**: charge in cheap quarters, discharge to the grid in expensive ones, otherwise idle.
+              **Dynamic trading + follow house**: the same, but cover the house outside those quarters.
+              **Dynamic + follow house**: charge in cheap quarters, otherwise cover the house.
+              **Dynamic + house in expensive hours**: charge in cheap quarters, cover the house only in expensive quarters.
+
+              With **Control active** off the battery keeps its last instruction and the integration writes nothing more.
+            grid_options: {columns: full}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Technical
+            icon: mdi:cog-outline
+          - type: entities
+            entities:
+              - entity: select.ecoflow_stream_system_s3_control_point
+                name: "Control point (0 = EcoFlow, 1 = battery)"
+              - entity: number.ecoflow_stream_system_s3_battery_target_power
+                name: Device target power
+              - entity: number.ecoflow_stream_system_s3_battery_discharge_power_limit
+                name: Device discharge limit
+              - entity: number.ecoflow_stream_system_s3_battery_charge_power_limit
+                name: Device charge limit
+              - entity: sensor.ecoflow_stream_system_s1_current_system_fault_count
+                name: Faults
+            grid_options: {columns: 12}

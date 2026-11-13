@@ -1,0 +1,95 @@
+# EcoFlow STREAM Control
+
+Modi voor een EcoFlow STREAM-thuisbatterij in Home Assistant: laden, huis volgen, ontladen naar het net, laden op zonne-overschot, nul op de meter en handelen op dynamische prijzen.
+
+English: [README.md](README.md)
+
+> Status: vroege versie. Getest op één STREAM AC 5000 (firmware 1.1.7.21). Laden op zonne-overschot en het automatisch schakelen op een goedkoop of duur kwartier hebben unit tests, maar hebben nog niet op een echte batterij gedraaid.
+
+## Hoe het werkt
+
+Deze integratie praat niet zelf met de batterij. Ze bouwt op de [officiële EcoFlow-integratie](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) en schrijft naar vier entiteiten daarvan: regelpunt, batterij-doelvermogen en de laad- en ontlaadvermogenlimiet. De STREAM bedient één Modbus-client tegelijk, dus een tweede verbinding kan niet.
+
+Elke 30 seconden, en zodra je een instelling wijzigt of een nieuw prijskwartier begint, bepaalt de integratie wat de batterij moet doen. Ze schrijft alleen de waarden die moeten veranderen.
+
+## Vereisten
+
+- Home Assistant 2025.1 of nieuwer.
+- De officiële EcoFlow-integratie, **versie 1.3.1 of nieuwer**, met je STREAM toegevoegd. Versie 1.3.0 kan geen STREAM toevoegen.
+- Voor de dynamische modi: een prijssensor die zijn prijzen in een attribuut heeft (zie hieronder).
+- Voor de prijsgrafieken op het dashboard: [apexcharts-card](https://github.com/RomRider/apexcharts-card).
+
+## Installatie
+
+1. HACS > drie puntjes > Aangepaste repositories > voeg `https://github.com/DannyOosterveer/ecoflow-stream-control` toe als type Integratie.
+2. Installeer EcoFlow STREAM Control en herstart Home Assistant.
+3. Instellingen > Apparaten & diensten > Integratie toevoegen > EcoFlow STREAM Control.
+4. Kies je STREAM-systeem. De entiteiten worden gevonden op hun Modbus-register, dus namen en taal maken niet uit. Wordt er geen systeem herkend, dan kies je de entiteiten zelf.
+5. Kies eventueel een prijssensor.
+6. Kies een modus en zet **Regeling actief** aan. Tot dat moment wordt er niets naar de batterij geschreven.
+
+## Entiteiten
+
+De entity-id's zijn vast, in elke taal.
+
+| Entiteit | Wat het doet |
+|---|---|
+| `switch.ecoflow_stream_control_enabled` | Uit: de batterij houdt zijn laatste opdracht en er wordt niets meer geschreven. Staat uit na installatie. |
+| `select.ecoflow_stream_control_mode` | De modus. |
+| `number.ecoflow_stream_control_charge_power` | Laadvermogen, en het maximum bij laden op overschot. |
+| `number.ecoflow_stream_control_discharge_power` | Ontlaadvermogen bij ontladen naar het net. |
+| `number.ecoflow_stream_control_house_limit` | Maximaal ontlaadvermogen bij huis volgen. 0 is geen limiet. |
+| `number.ecoflow_stream_control_cheap_quarters` | Aantal goedkoopste kwartieren per dag. |
+| `number.ecoflow_stream_control_expensive_quarters` | Aantal duurste kwartieren per dag. |
+| `sensor.ecoflow_stream_control_active_step` | Wat de batterij nu moet doen. |
+| `sensor.ecoflow_stream_control_target_power` | Het gekozen doelvermogen (+ laden, - ontladen). |
+| `sensor.ecoflow_stream_control_schedule` | Of dit kwartier normaal, goedkoop of duur is. Attributen: `price`, `next_cheap`, `next_expensive`, `today`, `tomorrow`. |
+| `binary_sensor.ecoflow_stream_control_cheap_period` | Aan in een goedkoop kwartier. |
+| `binary_sensor.ecoflow_stream_control_expensive_period` | Aan in een duur kwartier. |
+
+## Modi
+
+| Modus | Gedrag |
+|---|---|
+| EcoFlow zelf | Geeft de regie terug aan de EcoFlow-app. |
+| Stil | De batterij doet niets. |
+| Laden | Laadt op het laadvermogen. |
+| Ontladen (huis volgen) | Dekt het huisverbruik zonder terug te leveren. |
+| Ontladen naar net | Ontlaadt op het ontlaadvermogen en levert het overschot terug. |
+| Zon-overschot laden | Laadt alleen wat anders het net op gaat. |
+| Slim (nul op de meter) | Laadt op overschot en dekt verder het huis. |
+| Dynamisch handelen | Laden in goedkope kwartieren, naar het net ontladen in dure, anders stil. |
+| Dynamisch handelen + huis volgen | Idem, maar buiten die kwartieren het huis dekken. |
+| Dynamisch + huis volgen | Laden in goedkope kwartieren, verder het huis dekken. |
+| Dynamisch + huis in dure uren | Laden in goedkope kwartieren, het huis alleen in dure kwartieren dekken. |
+
+## Prijsplanning
+
+Per kalenderdag worden de N goedkoopste kwartieren goedkoop genoemd en, uit wat overblijft, de N duurste duur. Uurprijzen worden in vier kwartieren gesplitst.
+
+De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel een starttijd (`start`, `from`, `time`) en een prijs (`value`, `price`). Dat dekt de Nord Pool custom integratie (`raw_today`, `raw_tomorrow`), ENTSO-e en Frank Energie. De Nord Pool-integratie die met Home Assistant wordt meegeleverd heeft zo'n attribuut niet en werkt niet rechtstreeks.
+
+## Dashboard
+
+`dashboards/dashboard.nl.yaml` en `dashboards/dashboard.en.yaml` bevatten één weergave. Maak een dashboard aan, open de ruwe configuratie-editor en plak het bestand. De entiteiten van de officiële integratie krijgen hun id uit de taal van Home Assistant op het moment van aanmaken; kies het bestand dat past, of pas de id's aan.
+
+## Wat je over de STREAM moet weten
+
+Gemeten op een STREAM AC 5000:
+
+- Elk negatief doelvermogen, hoe klein ook, betekent "dek het huis": de batterij ontlaadt minstens dat vermogen en meer als het huis meer vraagt, en doet niets als de meter teruglevering ziet. Huis volgen is daarom een doel van -1 W.
+- Een doel van 0 W is geen rust. Bij teruglevering op de meter laadt de batterij op vol vermogen; bij afname doet hij niets.
+- Er is geen doel dat "doe niets" betekent. Stil is een doel van -1 W met een ontlaadlimiet van 10 W. Bij afname ontlaadt hij dan nog ongeveer 9 W.
+- Terugleveren is begrensd door de teruglevergrens in de EcoFlow-app.
+- Een limiet die als 0 wordt geschreven blokkeert laden of ontladen. De integratie schrijft nooit 0; "geen limiet" is het maximum van het apparaat.
+- Andere batterijen of zonnepanelen achter dezelfde meter tellen als teruglevering. Zon-overschot laden en Slim kunnen die niet onderscheiden van overschot op de STREAM zelf.
+- De batterij is traag: ongeveer 8 s tot hij reageert en 15 tot 20 s tot het doel bereikt is. Nul op de meter is daardoor bij benadering.
+- Stil en de limiet bij huis volgen verlagen de ontlaadvermogenlimiet van de STREAM. Zet je **Regeling actief** uit, dan gaat die terug naar het maximum van het apparaat; doelvermogen en regelpunt blijven zoals ze zijn.
+
+## Ontwikkelen
+
+Zie de Engelse README voor de testomgeving. `logic.py` en `planning.py` bevatten de beslissingen en hebben geen Home Assistant-imports. `tools/build_dashboards.py` schrijft de dashboards.
+
+## Licentie
+
+MIT. Niet verbonden aan EcoFlow.

@@ -1,0 +1,18 @@
+{
+  "domain": "ecoflow_stream_control",
+  "name": "EcoFlow STREAM Control",
+  "after_dependencies": [
+    "ha_ecoflow_official"
+  ],
+  "codeowners": [
+    "@DannyOosterveer"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/DannyOosterveer/ecoflow-stream-control",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/DannyOosterveer/ecoflow-stream-control/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.1"
+}
