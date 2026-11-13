@@ -6,6 +6,8 @@ English: [README.md](README.md)
 
 > Vroege versie. De officiële EcoFlow-integratie is nog jong, waardoor de mogelijkheden met een STREAM voorlopig beperkt zijn. Daarom brengen we dit uit. Het kan zijn dat bepaalde functies later ook in de officiële integratie komen. Wat je hiermee hoe dan ook krijgt: meer laadstrategieën en een mooi dashboard.
 
+![Het dashboard: bediening, actuele waarden, totalen en de prijsplanning van vandaag](docs/dashboard.png)
+
 ## Hoe het werkt
 
 Deze integratie praat niet zelf met de batterij. Ze bouwt op de [officiële EcoFlow-integratie](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) en schrijft naar vier entiteiten daarvan: regelpunt, batterij-doelvermogen en de laad- en ontlaadvermogenlimiet. De STREAM bedient één Modbus-client tegelijk, dus een tweede verbinding kan niet.

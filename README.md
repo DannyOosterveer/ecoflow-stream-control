@@ -6,6 +6,8 @@ Nederlands: [README.nl.md](README.nl.md)
 
 > Early version. The official EcoFlow integration is still young, so what it lets you do with a STREAM is limited for now. That is why we are releasing this. Some of these functions may find their way into the official integration later. What this gives you either way: more charging strategies and a good-looking dashboard.
 
+![The dashboard: controls, live values, totals and the price plan for today](docs/dashboard.png)
+
 ## How it works
 
 This integration does not talk to the battery. It sits on top of the [official EcoFlow integration](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) and writes to four of its entities: control point, battery target power, and the charge and discharge power limits. The STREAM serves one Modbus client at a time, so a second connection is not an option.
