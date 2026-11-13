@@ -4,7 +4,7 @@ Modi voor een EcoFlow STREAM-thuisbatterij in Home Assistant: laden, huis volgen
 
 English: [README.md](README.md)
 
-> Status: vroege versie. Getest op één STREAM AC 5000 (firmware 1.1.7.21). Laden op zonne-overschot en het automatisch schakelen op een goedkoop of duur kwartier hebben unit tests, maar hebben nog niet op een echte batterij gedraaid.
+> Vroege versie. De officiële EcoFlow-integratie is nog jong, waardoor de mogelijkheden met een STREAM voorlopig beperkt zijn. Daarom brengen we dit uit. Het kan zijn dat bepaalde functies later ook in de officiële integratie komen. Wat je hiermee hoe dan ook krijgt: meer laadstrategieën en een mooi dashboard.
 
 ## Hoe het werkt
 
@@ -85,10 +85,6 @@ Gemeten op een STREAM AC 5000:
 - Andere batterijen of zonnepanelen achter dezelfde meter tellen als teruglevering. Zon-overschot laden en Slim kunnen die niet onderscheiden van overschot op de STREAM zelf.
 - De batterij is traag: ongeveer 8 s tot hij reageert en 15 tot 20 s tot het doel bereikt is. Nul op de meter is daardoor bij benadering.
 - Stil en de limiet bij huis volgen verlagen de ontlaadvermogenlimiet van de STREAM. Zet je **Regeling actief** uit, dan gaat die terug naar het maximum van het apparaat; doelvermogen en regelpunt blijven zoals ze zijn.
-
-## Ontwikkelen
-
-Zie de Engelse README voor de testomgeving. `logic.py` en `planning.py` bevatten de beslissingen en hebben geen Home Assistant-imports. `tools/build_dashboards.py` schrijft de dashboards.
 
 ## Licentie
 

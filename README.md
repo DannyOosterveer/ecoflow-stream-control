@@ -4,7 +4,7 @@ Modes for an EcoFlow STREAM home battery in Home Assistant: charge, follow the h
 
 Nederlands: [README.nl.md](README.nl.md)
 
-> Status: early version. Tested on one STREAM AC 5000 (firmware 1.1.7.21). Charging on solar surplus and the automatic switch on a cheap or expensive quarter have unit tests but have not yet run on a real battery.
+> Early version. The official EcoFlow integration is still young, so what it lets you do with a STREAM is limited for now. That is why we are releasing this. Some of these functions may find their way into the official integration later. What this gives you either way: more charging strategies and a good-looking dashboard.
 
 ## How it works
 
@@ -85,22 +85,6 @@ Measured on a STREAM AC 5000:
 - Other batteries or solar behind the same meter count as export. Charge on solar surplus and Smart cannot tell them apart from surplus on the STREAM itself.
 - The battery is slow: about 8 s before it reacts and 15 to 20 s to reach the target. Zero on the meter is therefore approximate.
 - Idle and the house limit lower the discharge power limit of the STREAM. Switching **Control active** off puts it back at the device maximum; target power and control point are left as they are.
-
-## Development
-
-```bash
-uv venv --python 3.13 .venv
-```
-
-```bash
-uv pip install --python .venv/bin/python -r requirements_test.txt
-```
-
-```bash
-.venv/bin/python -m pytest
-```
-
-`logic.py` and `planning.py` contain the decisions and have no Home Assistant imports. `tools/build_dashboards.py` writes the dashboards.
 
 ## License
 
