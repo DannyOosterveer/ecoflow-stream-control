@@ -17,7 +17,7 @@ Elke 30 seconden, en zodra je een instelling wijzigt of een nieuw prijskwartier 
 ## Vereisten
 
 - Home Assistant 2025.1 of nieuwer.
-- De officiële EcoFlow-integratie, **versie 1.3.1 of nieuwer**, met je STREAM toegevoegd. Versie 1.3.0 kan geen STREAM toevoegen.
+- De officiële EcoFlow-integratie, **versie 1.3.1 of nieuwer**, met je STREAM toegevoegd. Versie 1.3.0 kan geen STREAM toevoegen. Versie 1.3.2 of nieuwer raden we aan: volgens de Modbus-handleiding van EcoFlow stopt de batterij met een opdracht als hij 60 seconden geen heartbeat krijgt, en 1.3.2 is de eerste versie die die stuurt. EcoFlow STREAM Control werkt met 1.3.2 vanaf versie 0.1.2.
 - Voor de dynamische modi: een prijssensor die zijn prijzen in een attribuut heeft (zie hieronder).
 - Voor de prijsgrafieken op het dashboard: [apexcharts-card](https://github.com/RomRider/apexcharts-card).
 

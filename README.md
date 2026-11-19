@@ -17,7 +17,7 @@ Every 30 seconds, and whenever you change a setting or a new price quarter start
 ## Requirements
 
 - Home Assistant 2025.1 or newer.
-- The official EcoFlow integration, **version 1.3.1 or newer**, with your STREAM added. Version 1.3.0 cannot add a STREAM.
+- The official EcoFlow integration, **version 1.3.1 or newer**, with your STREAM added. Version 1.3.0 cannot add a STREAM. Version 1.3.2 or newer is recommended: according to EcoFlow's Modbus guide the battery stops a running command when it gets no heartbeat for 60 seconds, and 1.3.2 is the first version that sends one. EcoFlow STREAM Control works with 1.3.2 from version 0.1.2.
 - For the dynamic modes: a price sensor that lists its prices in an attribute (see below).
 - For the price charts on the dashboard: [apexcharts-card](https://github.com/RomRider/apexcharts-card).
 

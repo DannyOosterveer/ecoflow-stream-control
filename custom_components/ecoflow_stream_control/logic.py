@@ -61,6 +61,32 @@ STEPS = [STEP_ECOFLOW, STEP_IDLE, STEP_CHARGE, STEP_SOLAR, STEP_HOUSE, STEP_GRID
 CONTROL_POINT_ECOFLOW = "0"
 CONTROL_POINT_BATTERY = "1"
 
+# Since version 1.3.2 the official integration names the control point options
+# instead of showing the register values 0-4. Internally the register value is used.
+CONTROL_POINT_KEYS = {
+    "0": "none",
+    "1": "battery_point",
+    "2": "meter_point",
+    "3": "inverter_point",
+    "4": "grid_port_point",
+}
+_CONTROL_POINT_VALUES = {key: value for value, key in CONTROL_POINT_KEYS.items()}
+
+
+def control_point_value(option: str | None) -> str | None:
+    """Return the register value ("0"-"4") for an option in either naming."""
+    if option is None:
+        return None
+    return _CONTROL_POINT_VALUES.get(option, option)
+
+
+def control_point_option(value: str, options: list[str] | None) -> str:
+    """Return the option to select for a register value, in the naming the entity uses."""
+    key = CONTROL_POINT_KEYS.get(value)
+    if key is not None and options and key in options:
+        return key
+    return value
+
 HOUSE_FOLLOW_TARGET = -1  # W; any negative target makes the STREAM cover the house
 IDLE_TARGET = -1  # W; 0 W would charge as soon as the meter shows export
 IDLE_DISCHARGE_LIMIT = 10  # W; keeps -1 W from covering the house. Never 0: that blocks.

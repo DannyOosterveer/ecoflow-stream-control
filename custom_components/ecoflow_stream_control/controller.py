@@ -264,7 +264,7 @@ class StreamController:
             return
 
         device = logic.DeviceState(
-            control_point=control_state.state,
+            control_point=logic.control_point_value(control_state.state),
             target=self._int(SRC_TARGET),
             discharge_limit=self._int(SRC_DISCHARGE_LIMIT),
             charge_limit=self._int(SRC_CHARGE_LIMIT),
@@ -280,10 +280,13 @@ class StreamController:
             await asyncio.sleep(float(value))
             return
         if action == logic.ACTION_CONTROL_POINT:
+            entity_id = self.sources[SRC_CONTROL_POINT]
+            state = self.hass.states.get(entity_id)
+            options = state.attributes.get("options") if state else None
             await self.hass.services.async_call(
                 "select",
                 "select_option",
-                {"entity_id": self.sources[SRC_CONTROL_POINT], "option": str(value)},
+                {"entity_id": entity_id, "option": logic.control_point_option(str(value), options)},
                 blocking=True,
             )
             return

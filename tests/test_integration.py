@@ -83,7 +83,8 @@ def writes(hass: HomeAssistant):
                     await entity.async_set_native_value(value)
                 return
             log.append((entity_id, value))
-            hass.states.async_set(entity_id, str(value))
+            old = hass.states.get(entity_id)
+            hass.states.async_set(entity_id, str(value), old.attributes if old else None)
 
         hass.services.async_register("select", "select_option", record)
         hass.services.async_register("number", "set_value", record)
@@ -193,6 +194,26 @@ async def test_follow_house_with_limit_then_back_to_ecoflow(hass: HomeAssistant,
     log.clear()
     await _own(hass, "select", "select_option", MODE, option="ecoflow")
     assert log == [(DISCHARGE_LIMIT, 2686), (TARGET, 0), (CONTROL_POINT, "0")]
+
+
+async def test_named_control_point_options_of_official_1_3_2(hass: HomeAssistant, official: str, writes):
+    """Since 1.3.2 the control point shows names instead of 0-4."""
+    keys = list(logic.CONTROL_POINT_KEYS.values())
+    hass.states.async_set(CONTROL_POINT, "none", {"options": keys})
+    await _setup(hass, official)
+    log = await writes()
+    await _own(hass, "select", "select_option", MODE, option="charge")
+    await _own(hass, "switch", "turn_on", ENABLED)
+    assert log == [(CONTROL_POINT, "battery_point"), (TARGET, 500)]
+
+    # "battery_point" is recognised as battery control: nothing is written again.
+    log.clear()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await hass.async_block_till_done()
+    assert log == []
+
+    await _own(hass, "select", "select_option", MODE, option="ecoflow")
+    assert log[-1] == (CONTROL_POINT, "none")
 
 
 async def test_unavailable_stream_is_left_alone_and_picked_up_when_back(

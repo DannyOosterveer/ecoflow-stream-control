@@ -190,3 +190,15 @@ def test_no_write_is_ever_a_zero_limit():
         for action, value in plan_writes(decision, device(control_point="0", discharge_limit=0, charge_limit=0)):
             if action in ("discharge_limit", "charge_limit"):
                 assert value > 0
+
+
+def test_control_point_names_and_values_both_work():
+    assert logic.control_point_value("battery_point") == "1"
+    assert logic.control_point_value("none") == "0"
+    assert logic.control_point_value("1") == "1"
+    assert logic.control_point_value(None) is None
+    named = list(logic.CONTROL_POINT_KEYS.values())
+    assert logic.control_point_option("1", named) == "battery_point"
+    assert logic.control_point_option("0", named) == "none"
+    assert logic.control_point_option("1", ["0", "1", "2", "3", "4"]) == "1"
+    assert logic.control_point_option("1", None) == "1"
