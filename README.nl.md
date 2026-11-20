@@ -10,7 +10,7 @@ English: [README.md](README.md)
 
 ## Hoe het werkt
 
-Deze integratie praat niet zelf met de batterij. Ze bouwt op de [officiële EcoFlow-integratie](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) en schrijft naar vier entiteiten daarvan: regelpunt, batterij-doelvermogen en de laad- en ontlaadvermogenlimiet. De STREAM bedient één Modbus-client tegelijk, dus een tweede verbinding kan niet.
+Deze integratie praat niet zelf met de batterij. Ze bouwt op de [officiële EcoFlow-integratie](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) en schrijft naar vijf entiteiten daarvan: regelpunt, batterij-doelvermogen, omvormer-doelvermogen en de laad- en ontlaadvermogenlimiet. De STREAM bedient één Modbus-client tegelijk, dus een tweede verbinding kan niet.
 
 Elke 30 seconden, en zodra je een instelling wijzigt of een nieuw prijskwartier begint, bepaalt de integratie wat de batterij moet doen. Ze schrijft alleen de waarden die moeten veranderen.
 
@@ -77,16 +77,15 @@ De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel
 
 ## Wat je over de STREAM moet weten
 
-Gemeten op een STREAM AC 5000:
+Gemeten op een STREAM AC 5000, tenzij anders vermeld:
 
-- Elk negatief doelvermogen, hoe klein ook, betekent "dek het huis": de batterij ontlaadt minstens dat vermogen en meer als het huis meer vraagt, en doet niets als de meter teruglevering ziet. Huis volgen is daarom een doel van -1 W.
-- Een doel van 0 W is geen rust. Bij teruglevering op de meter laadt de batterij op vol vermogen; bij afname doet hij niets.
-- Er is geen doel dat "doe niets" betekent. Stil is een doel van -1 W met een ontlaadlimiet van 10 W. Bij afname ontlaadt hij dan nog ongeveer 9 W.
+- Stil gebruikt het regelpunt omvormer met een doel van 0 W: de omvormer levert dan niets en neemt niets op. Dat volgt uit de Modbus-handleiding van EcoFlow en is nog niet gemeten. Biedt de officiële integratie geen omvormer-doelvermogen, dan valt Stil terug op een batterijdoel van -1 W met een ontlaadlimiet van 10 W. Bij afname ontlaadt hij dan nog ongeveer 9 W.
+- Op het regelpunt batterij betekent elk negatief doelvermogen, hoe klein ook, "dek het huis": de batterij ontlaadt minstens dat vermogen en meer als het huis meer vraagt, en doet niets als de meter teruglevering ziet. Huis volgen is daarom een doel van -1 W. Een batterijdoel van 0 W is geen rust: bij teruglevering op de meter laadt de batterij op vol vermogen.
 - Terugleveren is begrensd door de teruglevergrens in de EcoFlow-app.
 - Een limiet die als 0 wordt geschreven blokkeert laden of ontladen. De integratie schrijft nooit 0; "geen limiet" is het maximum van het apparaat.
 - Andere batterijen of zonnepanelen achter dezelfde meter tellen als teruglevering. Zon-overschot laden en Slim kunnen die niet onderscheiden van overschot op de STREAM zelf.
 - De batterij is traag: ongeveer 8 s tot hij reageert en 15 tot 20 s tot het doel bereikt is. Nul op de meter is daardoor bij benadering.
-- Stil en de limiet bij huis volgen verlagen de ontlaadvermogenlimiet van de STREAM. Zet je **Regeling actief** uit, dan gaat die terug naar het maximum van het apparaat; doelvermogen en regelpunt blijven zoals ze zijn.
+- De limiet bij huis volgen (en de terugval van Stil) verlagen de ontlaadvermogenlimiet van de STREAM. Zet je **Regeling actief** uit, dan gaat die terug naar het maximum van het apparaat; doelvermogen en regelpunt blijven zoals ze zijn.
 
 ## Licentie
 

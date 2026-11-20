@@ -10,7 +10,7 @@ Nederlands: [README.nl.md](README.nl.md)
 
 ## How it works
 
-This integration does not talk to the battery. It sits on top of the [official EcoFlow integration](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) and writes to four of its entities: control point, battery target power, and the charge and discharge power limits. The STREAM serves one Modbus client at a time, so a second connection is not an option.
+This integration does not talk to the battery. It sits on top of the [official EcoFlow integration](https://github.com/EcoFlow-oasis-official/ha-EcoFlow-official) (Modbus TCP) and writes to five of its entities: control point, battery target power, inverter target power, and the charge and discharge power limits. The STREAM serves one Modbus client at a time, so a second connection is not an option.
 
 Every 30 seconds, and whenever you change a setting or a new price quarter starts, it works out what the battery should do and writes only the values that have to change.
 
@@ -77,16 +77,15 @@ The price sensor has to carry its prices in an attribute as a list of entries wi
 
 ## What to know about the STREAM
 
-Measured on a STREAM AC 5000:
+Measured on a STREAM AC 5000, unless noted otherwise:
 
-- Any negative target power, however small, means "cover the house": the battery discharges at least that much and more when the house asks for more, and does nothing when the meter shows export. Following the house is therefore a target of -1 W.
-- A target of 0 W is not idle. With export on the meter the battery charges at full power; with import it does nothing.
-- There is no target that means "do nothing". Idle is a target of -1 W with a discharge limit of 10 W, which leaves a discharge of about 9 W while the house imports.
+- Idle uses the inverter control point with a target of 0 W: the inverter then neither delivers nor absorbs power. This follows EcoFlow's Modbus guide and has not been measured yet. If the official integration offers no inverter target, Idle falls back to a battery target of -1 W with a discharge limit of 10 W, which leaves a discharge of about 9 W while the house imports.
+- On the battery control point, any negative target power, however small, means "cover the house": the battery discharges at least that much and more when the house asks for more, and does nothing when the meter shows export. Following the house is therefore a target of -1 W. A battery target of 0 W is not idle: with export on the meter the battery charges at full power.
 - Export is capped by the grid feed-in limit in the EcoFlow app.
 - A limit written as 0 blocks charging or discharging. The integration never writes 0; "no limit" is the device maximum.
 - Other batteries or solar behind the same meter count as export. Charge on solar surplus and Smart cannot tell them apart from surplus on the STREAM itself.
 - The battery is slow: about 8 s before it reacts and 15 to 20 s to reach the target. Zero on the meter is therefore approximate.
-- Idle and the house limit lower the discharge power limit of the STREAM. Switching **Control active** off puts it back at the device maximum; target power and control point are left as they are.
+- The house limit (and the fallback Idle) lower the discharge power limit of the STREAM. Switching **Control active** off puts it back at the device maximum; target power and control point are left as they are.
 
 ## License
 

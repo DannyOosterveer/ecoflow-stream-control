@@ -24,6 +24,7 @@
           "battery_power": "System battery power",
           "charge_capacity": "Battery charge capability (optional)",
           "discharge_capacity": "Battery discharge capability (optional)",
+          "inverter_target": "Inverter target power (optional)",
           "price_entity": "Price sensor (optional)"
         },
         "data_description": {

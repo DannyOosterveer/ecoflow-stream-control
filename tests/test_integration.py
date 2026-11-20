@@ -216,6 +216,29 @@ async def test_named_control_point_options_of_official_1_3_2(hass: HomeAssistant
     assert log[-1] == (CONTROL_POINT, "none")
 
 
+async def test_idle_uses_the_inverter_control_point_when_offered(hass: HomeAssistant, official: str, writes):
+    inverter = "number.ecoflow_stream_system_s3_omvormer_doelvermogen"
+    registry = er.async_get(hass)
+    control = registry.async_get(CONTROL_POINT)
+    registry.async_get_or_create(
+        "number", OFFICIAL_DOMAIN, f"{SYSTEM_KEY}-1613",
+        suggested_object_id=inverter.split(".")[1],
+        config_entry=hass.config_entries.async_get_entry(control.config_entry_id),
+        device_id=official,
+    )
+    hass.states.async_set(inverter, "0")
+    await _setup(hass, official)
+    log = await writes()
+    await _own(hass, "select", "select_option", MODE, option="idle")
+    await _own(hass, "switch", "turn_on", ENABLED)
+    assert log == [(CONTROL_POINT, "3"), (inverter, 0)]
+    assert hass.states.get("sensor.ecoflow_stream_control_active_step").state == "idle"
+
+    log.clear()
+    await _own(hass, "select", "select_option", MODE, option="charge")
+    assert log == [(CONTROL_POINT, "1"), (TARGET, 500)]
+
+
 async def test_unavailable_stream_is_left_alone_and_picked_up_when_back(
     hass: HomeAssistant, official: str, writes
 ):
@@ -309,7 +332,7 @@ async def test_manual_flow_stores_the_chosen_entities(hass: HomeAssistant):
     }
     result = await hass.config_entries.flow.async_configure(result["flow_id"], chosen)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"]["entities"] == {**chosen, "charge_capacity": None, "discharge_capacity": None}
+    assert result["data"]["entities"] == {**chosen, "charge_capacity": None, "discharge_capacity": None, "inverter_target": None}
     assert result["options"] == {}
 
 

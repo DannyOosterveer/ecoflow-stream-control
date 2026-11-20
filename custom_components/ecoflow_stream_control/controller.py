@@ -34,6 +34,7 @@ from .const import (
     SRC_CHARGE_CAPACITY,
     SRC_CHARGE_LIMIT,
     SRC_CONTROL_POINT,
+    SRC_INVERTER_TARGET,
     SRC_DISCHARGE_CAPACITY,
     SRC_DISCHARGE_LIMIT,
     SRC_GRID_POWER,
@@ -100,7 +101,7 @@ class StreamController:
     async def _async_release_limit(self) -> None:
         """Control is switched off: do not leave a low discharge limit behind.
 
-        Idle and a house limit lower the discharge limit of the STREAM. Whoever
+        A house limit and the fallback idle lower the discharge limit of the STREAM. Whoever
         takes over next would otherwise find a battery that barely discharges.
         """
         async with self._lock:
@@ -255,6 +256,7 @@ class StreamController:
             house_limit=house_limit,
             current_target=self._int(SRC_TARGET) or 0,
             discharge_capacity=discharge_capacity or logic.DEFAULT_DISCHARGE_CAPACITY,
+            idle_via_inverter=bool(self.sources.get(SRC_INVERTER_TARGET)),
         )
         decision = logic.decide(inputs)
 
@@ -269,6 +271,7 @@ class StreamController:
             discharge_limit=self._int(SRC_DISCHARGE_LIMIT),
             charge_limit=self._int(SRC_CHARGE_LIMIT),
             charge_capacity=charge_capacity or logic.DEFAULT_CHARGE_CAPACITY,
+            inverter_target=self._int(SRC_INVERTER_TARGET),
         )
         for action, value in logic.plan_writes(decision, device):
             await self._async_execute(action, value)
@@ -292,6 +295,7 @@ class StreamController:
             return
         source = {
             logic.ACTION_TARGET: SRC_TARGET,
+            logic.ACTION_INVERTER_TARGET: SRC_INVERTER_TARGET,
             logic.ACTION_DISCHARGE_LIMIT: SRC_DISCHARGE_LIMIT,
             logic.ACTION_CHARGE_LIMIT: SRC_CHARGE_LIMIT,
         }[action]

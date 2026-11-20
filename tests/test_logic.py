@@ -18,8 +18,10 @@ CAPACITY = 2686
 SITUATIONS = [
     ("EcoFlow itself hands control back",
      dict(mode="ecoflow", grid_power=300), "ecoflow", 0, CAPACITY),
-    ("Idle is -1 W with a 10 W discharge limit, because 0 W charges on export",
-     dict(mode="idle", grid_power=450), "idle", -1, 10),
+    ("Idle is the inverter control point at 0 W, with the discharge limit left open",
+     dict(mode="idle", grid_power=450), "idle", 0, CAPACITY),
+    ("Without an inverter target, idle falls back to -1 W with a 10 W discharge limit",
+     dict(mode="idle", grid_power=450, idle_via_inverter=False), "idle", -1, 10),
     ("Charge uses the charge power setting",
      dict(mode="charge", charge_power=700), "charge", 700, CAPACITY),
     ("Discharge to grid uses the discharge power setting",
@@ -61,7 +63,7 @@ SITUATIONS = [
     ("Dynamic trading, expensive quarter: discharge to grid",
      dict(mode="dynamic_trade", expensive=True, discharge_power=800), "grid", -800, CAPACITY),
     ("Dynamic trading, ordinary quarter: idle even when the house asks",
-     dict(mode="dynamic_trade", grid_power=500), "idle", -1, 10),
+     dict(mode="dynamic_trade", grid_power=500), "idle", 0, CAPACITY),
     ("Dynamic trading + house, ordinary quarter: follow the house",
      dict(mode="dynamic_trade_house", grid_power=500), "house", -1, CAPACITY),
     ("Dynamic trading + house, expensive quarter: discharge to grid",
@@ -71,7 +73,7 @@ SITUATIONS = [
     ("Dynamic + house, expensive quarter: follow the house, no export",
      dict(mode="dynamic_house", expensive=True, grid_power=500), "house", -1, CAPACITY),
     ("Dynamic + house in expensive hours, ordinary quarter: idle",
-     dict(mode="dynamic_house_expensive", grid_power=500), "idle", -1, 10),
+     dict(mode="dynamic_house_expensive", grid_power=500), "idle", 0, CAPACITY),
     ("Dynamic + house in expensive hours, expensive quarter: follow the house",
      dict(mode="dynamic_house_expensive", expensive=True, grid_power=500, house_limit=600), "house", -1, 600),
     ("Dynamic + house in expensive hours, expensive but no demand: still follow the house",
@@ -90,7 +92,13 @@ SITUATIONS = [
 def test_decide(values, step, target, limit):
     decision = decide(Inputs(discharge_capacity=CAPACITY, **values))
     assert (decision.step, decision.target, decision.discharge_limit) == (step, target, limit)
-    assert decision.control_point == ("0" if step == "ecoflow" else "1")
+    if step == "ecoflow":
+        expected_point = "0"
+    elif step == "idle" and values.get("idle_via_inverter", True):
+        expected_point = "3"
+    else:
+        expected_point = "1"
+    assert decision.control_point == expected_point
 
 
 def test_every_mode_is_handled():
@@ -111,7 +119,8 @@ def test_discharge_limit_is_never_zero():
 
 # Writes
 
-IDLE = Decision("idle", "1", -1, 10, True)
+IDLE = Decision("idle", "1", -1, 10, True)  # fallback idle
+IDLE_INVERTER = Decision("idle", "3", 0, CAPACITY)
 CHARGE = Decision("charge", "1", 500, CAPACITY)
 
 
@@ -126,13 +135,19 @@ def test_only_ecoflow_itself_uses_a_target_of_zero():
     for mode in logic.MODES:
         for cheap, expensive in ((False, False), (True, False), (False, True)):
             decision = decide(Inputs(mode=mode, cheap=cheap, expensive=expensive, grid_power=500))
-            if decision.target == 0:
-                assert decision.step in ("ecoflow", "solar")
+            if decision.target == 0 and decision.control_point == "1":
+                assert decision.step == "solar"
 
 
-def test_idle_never_writes_a_limit_of_zero():
+def test_idle_uses_the_inverter_control_point():
+    decision = decide(Inputs(mode="idle", grid_power=-500))
+    assert (decision.control_point, decision.target) == ("3", 0)
+    assert not decision.limit_exact
+
+
+def test_fallback_idle_never_writes_a_limit_of_zero():
     assert logic.IDLE_DISCHARGE_LIMIT > 0
-    assert decide(Inputs(mode="idle")).limit_exact
+    assert decide(Inputs(mode="idle", idle_via_inverter=False)).limit_exact
 
 
 def test_nothing_is_written_when_nothing_changes():
@@ -202,3 +217,39 @@ def test_control_point_names_and_values_both_work():
     assert logic.control_point_option("0", named) == "none"
     assert logic.control_point_option("1", ["0", "1", "2", "3", "4"]) == "1"
     assert logic.control_point_option("1", None) == "1"
+
+
+def test_going_idle_switches_to_the_inverter_and_writes_its_target():
+    assert plan_writes(IDLE_INVERTER, device(target=-800, discharge_limit=CAPACITY)) == [
+        ("control_point", "3"),
+        ("wait", 3),
+        ("inverter_target", 0),
+    ]
+
+
+def test_idle_on_the_inverter_writes_nothing_when_nothing_changes():
+    state = device(control_point="3", inverter_target=0, discharge_limit=CAPACITY)
+    assert plan_writes(IDLE_INVERTER, state) == []
+
+
+def test_idle_on_the_inverter_corrects_its_target():
+    state = device(control_point="3", inverter_target=150, discharge_limit=CAPACITY)
+    assert plan_writes(IDLE_INVERTER, state) == [("inverter_target", 0)]
+
+
+def test_leaving_inverter_idle_switches_back_to_the_battery():
+    state = device(control_point="3", inverter_target=0, discharge_limit=CAPACITY)
+    assert plan_writes(CHARGE, state) == [
+        ("control_point", "1"),
+        ("wait", 3),
+        ("target", 500),
+    ]
+
+
+def test_leaving_old_idle_for_inverter_idle_restores_the_limit():
+    assert plan_writes(IDLE_INVERTER, device()) == [
+        ("control_point", "3"),
+        ("wait", 3),
+        ("inverter_target", 0),
+        ("discharge_limit", CAPACITY),
+    ]
