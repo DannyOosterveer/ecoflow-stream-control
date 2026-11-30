@@ -79,7 +79,7 @@ De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel
 
 Gemeten op een STREAM AC 5000, tenzij anders vermeld:
 
-- Stil gebruikt het regelpunt omvormer met een doel van 0 W: de omvormer levert dan niets en neemt niets op. Dat volgt uit de Modbus-handleiding van EcoFlow en is nog niet gemeten. Biedt de officiële integratie geen omvormer-doelvermogen, dan valt Stil terug op een batterijdoel van -1 W met een ontlaadlimiet van 10 W. Bij afname ontlaadt hij dan nog ongeveer 9 W.
+- Stil gebruikt het regelpunt omvormer met een doel van 0 W: de omvormer levert dan niets en neemt niets op. EcoFlow heeft bevestigd dat dit een bedoelde manier is om de batterij stil te houden; zelf hebben we het nog niet gemeten. Biedt de officiële integratie geen omvormer-doelvermogen, dan valt Stil terug op een batterijdoel van -1 W met een ontlaadlimiet van 10 W. Bij afname ontlaadt hij dan nog ongeveer 9 W.
 - Op het regelpunt batterij betekent elk negatief doelvermogen, hoe klein ook, "dek het huis": de batterij ontlaadt minstens dat vermogen en meer als het huis meer vraagt, en doet niets als de meter teruglevering ziet. Huis volgen is daarom een doel van -1 W. Een batterijdoel van 0 W is geen rust: bij teruglevering op de meter laadt de batterij op vol vermogen.
 - Terugleveren is begrensd door de teruglevergrens in de EcoFlow-app.
 - Een limiet die als 0 wordt geschreven blokkeert laden of ontladen. De integratie schrijft nooit 0; "geen limiet" is het maximum van het apparaat.
