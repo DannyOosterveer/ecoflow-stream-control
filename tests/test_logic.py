@@ -179,6 +179,18 @@ def test_going_idle_from_ecoflow_blocks_before_taking_control():
     ]
 
 
+def test_going_idle_from_ecoflow_writes_limits_that_already_read_zero():
+    # EcoFlow's own control reads 0/0 for "not set"; that does not block anything.
+    state = device(control_point="0", target=0, discharge_limit=0, charge_limit=0)
+    assert plan_writes(IDLE, state) == [
+        ("charge_limit", 0),
+        ("discharge_limit", 0),
+        ("control_point", "1"),
+        ("wait", 3),
+        ("target", 0),
+    ]
+
+
 def test_going_idle_from_the_inverter_idle_of_0_1_3():
     state = device(control_point="3", target=0, discharge_limit=CAPACITY, charge_limit=2500)
     assert plan_writes(IDLE, state) == [

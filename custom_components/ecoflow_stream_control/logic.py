@@ -245,17 +245,25 @@ def plan_writes(decision: Decision, device: DeviceState) -> list[tuple[str, int 
     """
     actions: list[tuple[str, int | str]] = []
     target_written = False
+    taking_control = (
+        decision.control_point != CONTROL_POINT_ECOFLOW
+        and device.control_point != decision.control_point
+    )
+    # Under EcoFlow's own control the limits read 0 without blocking anything:
+    # "not set" and "set to 0" read the same. Taking control into idle therefore
+    # always writes its limits, even when they already read 0.
+    force_limits = taking_control and decision.charge_limit is not None
 
     # Limits first: going idle blocks before anything else changes, and leaving
     # idle lifts the block before the new target is written.
     if decision.charge_limit is not None:
-        if device.charge_limit != decision.charge_limit:
+        if force_limits or device.charge_limit != decision.charge_limit:
             actions.append((ACTION_CHARGE_LIMIT, decision.charge_limit))
     elif device.charge_limit == 0:
         # A charge limit of 0 may be a written 0, which blocks charging.
         actions.append((ACTION_CHARGE_LIMIT, int(device.charge_capacity)))
 
-    if device.discharge_limit is None:
+    if device.discharge_limit is None or force_limits:
         limit_off = True
     elif decision.limit_exact:
         limit_off = device.discharge_limit != decision.discharge_limit
@@ -265,10 +273,7 @@ def plan_writes(decision: Decision, device: DeviceState) -> list[tuple[str, int 
         actions.append((ACTION_DISCHARGE_LIMIT, decision.discharge_limit))
 
     # Control point before the target: a target written before the switch is ignored.
-    if (
-        decision.control_point != CONTROL_POINT_ECOFLOW
-        and device.control_point != decision.control_point
-    ):
+    if taking_control:
         actions.append((ACTION_CONTROL_POINT, decision.control_point))
         actions.append((ACTION_WAIT, SETTLE_AFTER_CONTROL_POINT))
         actions.append((ACTION_TARGET, decision.target))
