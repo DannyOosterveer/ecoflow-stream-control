@@ -79,7 +79,7 @@ The price sensor has to carry its prices in an attribute as a list of entries wi
 
 Measured on a STREAM AC 5000, unless noted otherwise:
 
-- Idle sets both the charge and the discharge power limit to 0. EcoFlow confirmed that this means "do nothing". With discharging blocked, a load on the AC output should be supplied from the grid. The earlier Idle, the inverter control point at 0 W, was reported to feed such a load from the battery. We have not measured the new Idle on our own STREAM yet.
+- Idle sets both the charge and the discharge power limit to 0. EcoFlow confirmed that this means "do nothing". With discharging blocked, a load on the AC output should be supplied from the grid. Measured on a STREAM AC 5000 (firmware 1.1.7.34): in Idle the battery stayed within 2 W during both export (~1400 W) and import (~2100 W) on the meter. The earlier Idle, the inverter control point at 0 W, was reported to feed a load on the AC output from the battery; that AC-output case has not been measured with the new Idle yet.
 - On the battery control point, any negative target power, however small, means "cover the house": the battery discharges at least that much and more when the house asks for more, and does nothing when the meter shows export. Following the house is therefore a target of -1 W. A battery target of 0 W is not idle: with export on the meter the battery charges at full power.
 - Export is capped by the grid feed-in limit in the EcoFlow app.
 - A limit written as 0 blocks charging or discharging. Outside Idle the integration never leaves a limit at 0; "no limit" is the device maximum.
