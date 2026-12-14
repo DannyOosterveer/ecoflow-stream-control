@@ -10,14 +10,13 @@ Measured behaviour of the STREAM AC 5000 (firmware 1.1.7.21) this logic relies o
   export on the meter it does nothing. So -1 W means "follow the house".
 - A target of 0 W is NOT idle: with export on the meter the battery charges at
   full power. With import it does nothing.
-- There is no battery target that means "do nothing". EcoFlow's Modbus guide
-  (16 Nov 2026) adds control point 3, the inverter, with its own target power.
-  With nothing but the battery behind the inverter, an inverter target of 0 W
-  should mean "do nothing", so idle uses that. Not yet measured. When the
-  official integration offers no inverter target, idle falls back to -1 W
-  with a very low discharge limit, which was measured to leave about -9 W.
-- A limit that is written as 0 blocks charging or discharging. "No limit" is
-  therefore the device maximum.
+- There is no battery target that means "do nothing". A limit written as 0
+  blocks charging or discharging (measured for each limit on its own), and
+  EcoFlow confirmed (Nov 2026) that both limits at 0 W means "do nothing".
+  Idle therefore writes both limits as 0. A user measured that idle on the
+  inverter control point at 0 W still fed a load on the AC output from the
+  battery; with discharging blocked that load should come from the grid.
+- Outside idle a limit is never left at 0. "No limit" is the device maximum.
 - The control point has to be set to 1 (battery) before the target is written.
 """
 
@@ -64,7 +63,6 @@ STEPS = [STEP_ECOFLOW, STEP_IDLE, STEP_CHARGE, STEP_SOLAR, STEP_HOUSE, STEP_GRID
 
 CONTROL_POINT_ECOFLOW = "0"
 CONTROL_POINT_BATTERY = "1"
-CONTROL_POINT_INVERTER = "3"
 
 # Since version 1.3.2 the official integration names the control point options
 # instead of showing the register values 0-4. Internally the register value is used.
@@ -93,10 +91,8 @@ def control_point_option(value: str, options: list[str] | None) -> str:
     return value
 
 HOUSE_FOLLOW_TARGET = -1  # W; any negative target makes the STREAM cover the house
-IDLE_INVERTER_TARGET = 0  # W at control point 3: the inverter neither delivers nor absorbs
-# Fallback idle at control point 1, for an official integration without inverter target:
-IDLE_TARGET = -1  # W; 0 W would charge as soon as the meter shows export
-IDLE_DISCHARGE_LIMIT = 10  # W; keeps -1 W from covering the house. Never 0: that blocks.
+IDLE_TARGET = 0  # W; with both limits at 0 the target does not matter
+IDLE_LIMIT = 0  # W, charge and discharge: both limits at 0 is "do nothing"
 SOLAR_MARGIN = 50  # W kept as export so that charging never pulls from the grid
 SOLAR_MINIMUM = 100  # W; below this charging on surplus is not worth it
 SOLAR_DEADBAND = 40  # W; smaller corrections are not written
@@ -121,7 +117,6 @@ class Inputs:
     house_limit: int = 0
     current_target: int = 0
     discharge_capacity: int = DEFAULT_DISCHARGE_CAPACITY
-    idle_via_inverter: bool = True
 
 
 @dataclass(frozen=True)
@@ -130,11 +125,13 @@ class Decision:
 
     step: str
     control_point: str
-    target: int  # target power at the control point: battery (0, 1) or inverter (3)
+    target: int  # battery target power
     discharge_limit: int
     # True when the limit is a deliberate value that has to be written exactly;
     # False when it is "no limit", where the device maximum may drift a little.
     limit_exact: bool = False
+    # None: no charge limit (the device maximum). Otherwise written exactly.
+    charge_limit: int | None = None
 
 
 @dataclass(frozen=True)
@@ -146,7 +143,6 @@ class DeviceState:
     discharge_limit: int | None
     charge_limit: int | None
     charge_capacity: int = DEFAULT_CHARGE_CAPACITY
-    inverter_target: int | None = None
 
 
 def solar_target(inputs: Inputs) -> int:
@@ -206,23 +202,21 @@ def decide(inputs: Inputs) -> Decision:
     elif step == STEP_HOUSE:
         target = HOUSE_FOLLOW_TARGET
     elif step == STEP_IDLE:
-        target = IDLE_INVERTER_TARGET if inputs.idle_via_inverter else IDLE_TARGET
+        target = IDLE_TARGET
     else:
         target = 0
 
     limit_exact = True
     if step == STEP_HOUSE and inputs.house_limit > 0:
         discharge_limit = int(inputs.house_limit)
-    elif step == STEP_IDLE and not inputs.idle_via_inverter:
-        discharge_limit = IDLE_DISCHARGE_LIMIT
+    elif step == STEP_IDLE:
+        discharge_limit = IDLE_LIMIT
     else:
         discharge_limit = int(inputs.discharge_capacity)
         limit_exact = False
 
     if step == STEP_ECOFLOW:
         control_point = CONTROL_POINT_ECOFLOW
-    elif step == STEP_IDLE and inputs.idle_via_inverter:
-        control_point = CONTROL_POINT_INVERTER
     else:
         control_point = CONTROL_POINT_BATTERY
 
@@ -232,6 +226,7 @@ def decide(inputs: Inputs) -> Decision:
         target=target,
         discharge_limit=discharge_limit,
         limit_exact=limit_exact,
+        charge_limit=IDLE_LIMIT if step == STEP_IDLE else None,
     )
 
 
@@ -240,7 +235,6 @@ ACTION_CHARGE_LIMIT = "charge_limit"
 ACTION_CONTROL_POINT = "control_point"
 ACTION_WAIT = "wait"
 ACTION_TARGET = "target"
-ACTION_INVERTER_TARGET = "inverter_target"
 ACTION_DISCHARGE_LIMIT = "discharge_limit"
 
 
@@ -252,24 +246,14 @@ def plan_writes(decision: Decision, device: DeviceState) -> list[tuple[str, int 
     actions: list[tuple[str, int | str]] = []
     target_written = False
 
-    # A charge limit of 0 may be a written 0, which blocks charging.
-    if device.charge_limit == 0:
+    # Limits first: going idle blocks before anything else changes, and leaving
+    # idle lifts the block before the new target is written.
+    if decision.charge_limit is not None:
+        if device.charge_limit != decision.charge_limit:
+            actions.append((ACTION_CHARGE_LIMIT, decision.charge_limit))
+    elif device.charge_limit == 0:
+        # A charge limit of 0 may be a written 0, which blocks charging.
         actions.append((ACTION_CHARGE_LIMIT, int(device.charge_capacity)))
-
-    if decision.control_point == CONTROL_POINT_INVERTER:
-        target_action, current_target = ACTION_INVERTER_TARGET, device.inverter_target
-    else:
-        target_action, current_target = ACTION_TARGET, device.target
-
-    # Control point first: a target written before the switch is ignored.
-    if (
-        decision.control_point != CONTROL_POINT_ECOFLOW
-        and device.control_point != decision.control_point
-    ):
-        actions.append((ACTION_CONTROL_POINT, decision.control_point))
-        actions.append((ACTION_WAIT, SETTLE_AFTER_CONTROL_POINT))
-        actions.append((target_action, decision.target))
-        target_written = True
 
     if device.discharge_limit is None:
         limit_off = True
@@ -280,8 +264,18 @@ def plan_writes(decision: Decision, device: DeviceState) -> list[tuple[str, int 
     if limit_off:
         actions.append((ACTION_DISCHARGE_LIMIT, decision.discharge_limit))
 
-    if not target_written and current_target != decision.target:
-        actions.append((target_action, decision.target))
+    # Control point before the target: a target written before the switch is ignored.
+    if (
+        decision.control_point != CONTROL_POINT_ECOFLOW
+        and device.control_point != decision.control_point
+    ):
+        actions.append((ACTION_CONTROL_POINT, decision.control_point))
+        actions.append((ACTION_WAIT, SETTLE_AFTER_CONTROL_POINT))
+        actions.append((ACTION_TARGET, decision.target))
+        target_written = True
+
+    if not target_written and device.target != decision.target:
+        actions.append((ACTION_TARGET, decision.target))
 
     # Hand control back to EcoFlow only after the target is back at 0.
     if (

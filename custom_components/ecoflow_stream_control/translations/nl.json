@@ -24,7 +24,6 @@
           "battery_power": "Systeembatterijvermogen",
           "charge_capacity": "Batterij laadcapaciteit (optioneel)",
           "discharge_capacity": "Batterij ontlaadcapaciteit (optioneel)",
-          "inverter_target": "Omvormer doelvermogen (optioneel)",
           "price_entity": "Prijssensor (optioneel)"
         },
         "data_description": {

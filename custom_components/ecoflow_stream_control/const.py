@@ -28,7 +28,6 @@ SRC_GRID_POWER = "grid_power"
 SRC_BATTERY_POWER = "battery_power"
 SRC_CHARGE_CAPACITY = "charge_capacity"
 SRC_DISCHARGE_CAPACITY = "discharge_capacity"
-SRC_INVERTER_TARGET = "inverter_target"
 
 # The official integration ends every unique_id with the Modbus register offset.
 # That is the only stable way to recognise an entity: names differ per language.
@@ -43,7 +42,6 @@ REQUIRED_SOURCES: dict[str, tuple[str, int]] = {
 OPTIONAL_SOURCES: dict[str, tuple[str, int]] = {
     SRC_CHARGE_CAPACITY: ("sensor", 0x1400),
     SRC_DISCHARGE_CAPACITY: ("sensor", 0x1401),
-    SRC_INVERTER_TARGET: ("number", 0x1613),
 }
 ALL_SOURCES = {**REQUIRED_SOURCES, **OPTIONAL_SOURCES}
 
