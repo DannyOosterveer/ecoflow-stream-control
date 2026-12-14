@@ -69,7 +69,7 @@ De entity-id's zijn vast, in elke taal.
 
 Per kalenderdag worden de N goedkoopste kwartieren goedkoop genoemd en, uit wat overblijft, de N duurste duur. Uurprijzen worden in vier kwartieren gesplitst.
 
-De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel een starttijd (`start`, `from`, `time`) en een prijs (`value`, `price`). Dat dekt de Nord Pool custom integratie (`raw_today`, `raw_tomorrow`), ENTSO-e en Frank Energie. De Nord Pool-integratie die met Home Assistant wordt meegeleverd heeft zo'n attribuut niet en werkt niet rechtstreeks.
+De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel een starttijd (`start`, `from`, `time`) en een prijs (`value`, `price`, `total_price_eur_kwh`). Dat dekt de Nord Pool custom integratie (`raw_today`, `raw_tomorrow`), ENTSO-e, Frank Energie en Frank Quarter Prices. Frank Quarter Prices zet vandaag en morgen in twee sensoren; kies `sensor.frank_prices_today`, dan worden de kwartieren van morgen vanaf middernacht gepland. De Nord Pool-integratie die met Home Assistant wordt meegeleverd heeft zo'n attribuut niet en werkt niet rechtstreeks.
 
 ## Dashboard
 

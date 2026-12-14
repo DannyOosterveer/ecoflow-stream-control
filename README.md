@@ -69,7 +69,7 @@ The entity ids are fixed, in every language.
 
 Per calendar day the cheapest N quarters are marked cheap and, from what is left, the most expensive N are marked expensive. Hourly prices are split into four quarters.
 
-The price sensor has to carry its prices in an attribute as a list of entries with a start time (`start`, `from`, `time`) and a price (`value`, `price`). That covers the Nord Pool custom integration (`raw_today`, `raw_tomorrow`), ENTSO-e and Frank Energie. The Nord Pool integration that ships with Home Assistant has no such attribute and does not work directly.
+The price sensor has to carry its prices in an attribute as a list of entries with a start time (`start`, `from`, `time`) and a price (`value`, `price`, `total_price_eur_kwh`). That covers the Nord Pool custom integration (`raw_today`, `raw_tomorrow`), ENTSO-e, Frank Energie and Frank Quarter Prices. Frank Quarter Prices keeps today and tomorrow in two sensors; pick `sensor.frank_prices_today`, which means tomorrow's quarters are planned from midnight. The Nord Pool integration that ships with Home Assistant has no such attribute and does not work directly.
 
 ## Dashboard
 

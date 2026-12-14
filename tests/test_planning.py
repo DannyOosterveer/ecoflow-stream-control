@@ -94,3 +94,26 @@ def test_slot_at_and_next_start():
     assert planning.slot_at(schedule, DAY + timedelta(hours=5)) is None
     assert planning.next_start(schedule, now, planning.KIND_EXPENSIVE) == DAY + timedelta(minutes=30)
     assert planning.next_start(schedule, now, planning.KIND_CHEAP) is None
+
+
+def test_frank_quarter_prices_blocks_are_read():
+    """Frank Quarter Prices: from/till and total_price_eur_kwh, next to the components."""
+    blocks = []
+    for index, total in enumerate([0.31, 0.22, 0.40]):
+        start = DAY + index * planning.QUARTER
+        blocks.append(
+            {
+                "from": start.isoformat(),
+                "till": (start + planning.QUARTER).isoformat(),
+                "market_price": total - 0.2,
+                "market_price_tax": 0.01,
+                "sourcing_markup_price": 0.02,
+                "energy_tax_price": 0.1,
+                "total_price_eur_kwh": total,
+                "duration_minutes": 15,
+            }
+        )
+    attributes = {"prices": blocks, "cheapest_block": blocks[1], "average_price": 0.31}
+    schedule = planning.build_schedule(attributes, 1, 1, TZ)
+    assert kinds(schedule[DAY.date()]) == ["n", "c", "e"]
+    assert [slot.price for slot in schedule[DAY.date()]] == [0.31, 0.22, 0.40]
