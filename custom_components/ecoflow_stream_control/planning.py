@@ -1,4 +1,4 @@
-"""Price planning: the N cheapest and N most expensive quarters of a day.
+"""Price planning: the N cheapest and N most expensive quarters per day.
 
 Free of Home Assistant imports. Works on the attributes of a price sensor that
 exposes its prices as a list of entries with a start time and a price, such as
@@ -105,8 +105,8 @@ def to_quarters(prices: list[tuple[datetime, datetime | None, float]]) -> list[S
     return slots
 
 
-def mark_day(slots: list[Slot], cheap_count: int, expensive_count: int) -> list[Slot]:
-    """Mark the cheapest and the most expensive quarters of one day.
+def mark_slots(slots: list[Slot], cheap_count: int, expensive_count: int) -> list[Slot]:
+    """Mark the cheapest and the most expensive of the given quarters.
 
     The cheapest are picked first; the most expensive come from what is left, so
     a quarter is never both. Equal prices: the earliest quarter wins.
@@ -135,11 +135,23 @@ def build_schedule(
     expensive_count: int,
     timezone: tzinfo,
 ) -> dict[date, list[Slot]]:
-    """Return the marked quarters per local calendar day."""
+    """Return the marked quarters per local calendar day.
+
+    The quarters are ranked over ALL known prices at once, with N cheap and N
+    expensive per calendar day. With only today known this marks the day as
+    before; once tomorrow's prices are in, a cheap-looking late evening has to
+    compete with the night after midnight (issue #7), so charging waits for
+    the truly cheapest quarters.
+    """
     days: dict[date, list[Slot]] = {}
-    for slot in to_quarters(parse_prices(attributes)):
+    slots = to_quarters(parse_prices(attributes))
+    for slot in slots:
         days.setdefault(slot.start.astimezone(timezone).date(), []).append(slot)
-    return {day: mark_day(slots, cheap_count, expensive_count) for day, slots in days.items()}
+    marked = mark_slots(slots, cheap_count * len(days), expensive_count * len(days))
+    result: dict[date, list[Slot]] = {}
+    for slot in marked:
+        result.setdefault(slot.start.astimezone(timezone).date(), []).append(slot)
+    return result
 
 
 def slot_at(schedule: Mapping[date, list[Slot]], now: datetime) -> Slot | None:

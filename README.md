@@ -68,7 +68,7 @@ The entity ids are fixed, in every language.
 
 ## Price plan
 
-Per calendar day the cheapest N quarters are marked cheap and, from what is left, the most expensive N are marked expensive. Hourly prices are split into four quarters.
+The cheapest N quarters per day are marked cheap and, from what is left, the most expensive N are marked expensive. The ranking runs over all known prices at once, so once tomorrow's prices are in, a cheap-looking late evening has to compete with the night after midnight and charging waits for the truly cheapest quarters. Hourly prices are split into four quarters.
 
 The price sensor has to carry its prices in an attribute as a list of entries with a start time (`start`, `from`, `time`, `datetime`, `t`) and a price (`value`, `price`, `total_price_eur_kwh`, `electricity_price`). That covers the Nord Pool custom integration (`raw_today`, `raw_tomorrow`), ENTSO-e, Frank Energie, Frank Quarter Prices, Zonneplan and epexprijzen.nl. For Zonneplan pick `sensor.zonneplan_current_electricity_tariff`; its prices are in ten-millionths of a euro per kWh, which only affects the displayed price, not the ranking. Frank Quarter Prices keeps today and tomorrow in two sensors; pick `sensor.frank_prices_today`, which means tomorrow's quarters are planned from midnight. The Nord Pool integration that ships with Home Assistant has no such attribute and does not work directly.
 

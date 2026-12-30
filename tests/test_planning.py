@@ -30,12 +30,28 @@ def test_cheapest_and_most_expensive_quarters_are_marked():
     assert kinds(schedule[DAY.date()]) == ["n", "c", "e", "n", "e", "c"]
 
 
-def test_today_and_tomorrow_are_planned_separately():
+def test_today_and_tomorrow_are_ranked_together():
+    # One cheap and one expensive quarter per day, picked over both days at
+    # once: the two cheapest land on today, the two most expensive on tomorrow.
     tomorrow = DAY + timedelta(days=1)
     attributes = {"raw_today": quarters([1, 2, 3, 4]), "raw_tomorrow": quarters([40, 30, 20, 10], tomorrow)}
     schedule = planning.build_schedule(attributes, 1, 1, TZ)
-    assert kinds(schedule[DAY.date()]) == ["c", "n", "n", "e"]
-    assert kinds(schedule[tomorrow.date()]) == ["e", "n", "n", "c"]
+    assert kinds(schedule[DAY.date()]) == ["c", "c", "n", "n"]
+    assert kinds(schedule[tomorrow.date()]) == ["e", "e", "n", "n"]
+
+
+def test_a_cheap_looking_evening_loses_to_the_night_after_midnight():
+    # Issue #7: around 23:00 the prices were the cheapest of that day, but the
+    # night after midnight was cheaper still. Once tomorrow is known, the
+    # night wins and the late evening stays unmarked.
+    tomorrow = DAY + timedelta(days=1)
+    attributes = {
+        "raw_today": quarters([50, 60, 30, 31], DAY + timedelta(hours=22)),
+        "raw_tomorrow": quarters([20, 21, 55, 65], tomorrow),
+    }
+    schedule = planning.build_schedule(attributes, 1, 1, TZ)
+    assert kinds(schedule[DAY.date()]) == ["n", "e", "n", "n"]
+    assert kinds(schedule[tomorrow.date()]) == ["c", "c", "n", "e"]
 
 
 def test_datetime_objects_work_like_text():

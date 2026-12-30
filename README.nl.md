@@ -68,7 +68,7 @@ De entity-id's zijn vast, in elke taal.
 
 ## Prijsplanning
 
-Per kalenderdag worden de N goedkoopste kwartieren goedkoop genoemd en, uit wat overblijft, de N duurste duur. Uurprijzen worden in vier kwartieren gesplitst.
+De N goedkoopste kwartieren per dag worden goedkoop genoemd en, uit wat overblijft, de N duurste duur. De rangschikking gaat over alle bekende prijzen tegelijk: zodra de prijzen van morgen binnen zijn, moet een goedkoop ogende late avond het opnemen tegen de nacht na middernacht, en wacht het laden op de écht goedkoopste kwartieren. Uurprijzen worden in vier kwartieren gesplitst.
 
 De prijssensor moet zijn prijzen in een attribuut hebben als lijst met per regel een starttijd (`start`, `from`, `time`, `datetime`, `t`) en een prijs (`value`, `price`, `total_price_eur_kwh`, `electricity_price`). Dat dekt de Nord Pool custom integratie (`raw_today`, `raw_tomorrow`), ENTSO-e, Frank Energie, Frank Quarter Prices, Zonneplan en epexprijzen.nl. Kies bij Zonneplan `sensor.zonneplan_current_electricity_tariff`; de prijzen staan daar in tienmiljoensten van een euro per kWh, wat alleen het getoonde prijsgetal raakt, niet de rangschikking. Frank Quarter Prices zet vandaag en morgen in twee sensoren; kies `sensor.frank_prices_today`, dan worden de kwartieren van morgen vanaf middernacht gepland. De Nord Pool-integratie die met Home Assistant wordt meegeleverd heeft zo'n attribuut niet en werkt niet rechtstreeks.
 
