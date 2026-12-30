@@ -282,6 +282,7 @@ views:
               **Dynamic trading + follow house**: the same, but cover the house outside those quarters.
               **Dynamic + follow house**: charge in cheap quarters, otherwise cover the house.
               **Dynamic + house in expensive hours**: charge in cheap quarters, cover the house only in expensive quarters.
+              **Dynamic + charge on solar surplus**: charge in cheap quarters, cover the house in expensive ones, and in between charge on the solar surplus instead of exporting it.
 
               With **Control active** off the battery keeps its last instruction and the integration writes nothing more.
             grid_options: {columns: full}

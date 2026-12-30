@@ -282,6 +282,7 @@ views:
               **Dynamisch handelen + huis volgen**: idem, maar buiten die kwartieren het huis dekken.
               **Dynamisch + huis volgen**: laden in goedkope kwartieren, verder het huis dekken.
               **Dynamisch + huis in dure uren**: laden in goedkope kwartieren, het huis alleen in dure kwartieren dekken.
+              **Dynamisch + zonoverschot laden**: laden in goedkope kwartieren, het huis dekken in dure, en daartussen het zonoverschot in de batterij in plaats van naar het net.
 
               Staat **Regeling actief** uit, dan houdt de batterij zijn laatste opdracht en schrijft de integratie niets meer.
             grid_options: {columns: full}
