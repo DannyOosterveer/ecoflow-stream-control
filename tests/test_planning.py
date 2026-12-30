@@ -139,3 +139,14 @@ def test_zonneplan_forecast_is_read():
     assert len(kinds_of_day) == 12  # three hours, split into quarters
     assert kinds_of_day == ["n"] * 4 + ["c"] * 4 + ["e"] * 4
     assert schedule[DAY.date()][4].price == 1200000
+
+
+def test_epexprijzen_entries_are_read():
+    """epexprijzen.nl (hanzwo): today/tomorrow lists with t (ISO UTC, Z) and price."""
+    entries = []
+    for index, price in enumerate([0.25, 0.12, 0.41]):
+        start = (DAY + index * timedelta(hours=1)).astimezone(ZoneInfo("UTC"))
+        entries.append({"t": start.isoformat().replace("+00:00", "Z"), "price": price})
+    schedule = planning.build_schedule({"today": entries, "tomorrow": None}, 4, 4, TZ)
+    kinds_of_day = kinds(schedule[DAY.date()])
+    assert kinds_of_day == ["n"] * 4 + ["c"] * 4 + ["e"] * 4

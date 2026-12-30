@@ -4,8 +4,9 @@ Free of Home Assistant imports. Works on the attributes of a price sensor that
 exposes its prices as a list of entries with a start time and a price, such as
 the Nord Pool custom integration (raw_today / raw_tomorrow), ENTSO-e
 (prices_today / prices_tomorrow), Frank Energie (prices), Frank Quarter
-Prices (prices, with total_price_eur_kwh per block) and Zonneplan (forecast,
-with electricity_price per hour). The unit does not matter: the quarters are
+Prices (prices, with total_price_eur_kwh per block), Zonneplan (forecast,
+with electricity_price per hour) and epexprijzen.nl (today / tomorrow, with
+t as start time). The unit does not matter: the quarters are
 only ranked against each other.
 """
 
@@ -21,7 +22,7 @@ KIND_CHEAP = "cheap"
 KIND_EXPENSIVE = "expensive"
 
 QUARTER = timedelta(minutes=15)
-START_KEYS = ("start", "from", "time", "start_time", "datetime")
+START_KEYS = ("start", "from", "time", "start_time", "datetime", "t")
 END_KEYS = ("end", "till", "to", "end_time")
 PRICE_KEYS = ("value", "price", "total_price_eur_kwh", "electricity_price")
 
