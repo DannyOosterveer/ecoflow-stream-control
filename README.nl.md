@@ -64,6 +64,7 @@ De entity-id's zijn vast, in elke taal.
 | Dynamisch handelen + huis volgen | Idem, maar buiten die kwartieren het huis dekken. |
 | Dynamisch + huis volgen | Laden in goedkope kwartieren, verder het huis dekken. |
 | Dynamisch + huis in dure uren | Laden in goedkope kwartieren, het huis alleen in dure kwartieren dekken. |
+| Dynamisch + zonoverschot laden | Laden in goedkope kwartieren, het huis voeden in dure kwartieren, en daartussen het zonoverschot laden in plaats van terugleveren. |
 
 ## Prijsplanning
 

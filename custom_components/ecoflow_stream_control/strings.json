@@ -63,7 +63,8 @@
           "dynamic_trade": "Dynamic trading",
           "dynamic_trade_house": "Dynamic trading + follow house",
           "dynamic_house": "Dynamic + follow house",
-          "dynamic_house_expensive": "Dynamic + house in expensive hours"
+          "dynamic_house_expensive": "Dynamic + house in expensive hours",
+          "dynamic_solar": "Dynamic + charge on solar surplus"
         }
       }
     },

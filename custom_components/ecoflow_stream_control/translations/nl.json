@@ -63,7 +63,8 @@
           "dynamic_trade": "Dynamisch handelen",
           "dynamic_trade_house": "Dynamisch handelen + huis volgen",
           "dynamic_house": "Dynamisch + huis volgen",
-          "dynamic_house_expensive": "Dynamisch + huis in dure uren"
+          "dynamic_house_expensive": "Dynamisch + huis in dure uren",
+          "dynamic_solar": "Dynamisch + zonoverschot laden"
         }
       }
     },

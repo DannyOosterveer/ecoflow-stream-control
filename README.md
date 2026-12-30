@@ -64,6 +64,7 @@ The entity ids are fixed, in every language.
 | Dynamic trading + follow house | The same, but cover the house outside those quarters. |
 | Dynamic + follow house | Charge in cheap quarters, otherwise cover the house. |
 | Dynamic + house in expensive hours | Charge in cheap quarters, cover the house only in expensive quarters. |
+| Dynamic + charge on solar surplus | Charge in cheap quarters, cover the house in expensive quarters, and in between charge on the solar surplus instead of exporting it. |
 
 ## Price plan
 

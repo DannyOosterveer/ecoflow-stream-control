@@ -36,6 +36,7 @@ MODE_DYNAMIC_TRADE = "dynamic_trade"
 MODE_DYNAMIC_TRADE_HOUSE = "dynamic_trade_house"
 MODE_DYNAMIC_HOUSE = "dynamic_house"
 MODE_DYNAMIC_HOUSE_EXPENSIVE = "dynamic_house_expensive"
+MODE_DYNAMIC_SOLAR = "dynamic_solar"
 
 MODES = [
     MODE_ECOFLOW,
@@ -49,6 +50,7 @@ MODES = [
     MODE_DYNAMIC_TRADE_HOUSE,
     MODE_DYNAMIC_HOUSE,
     MODE_DYNAMIC_HOUSE_EXPENSIVE,
+    MODE_DYNAMIC_SOLAR,
 ]
 
 # Steps: what the battery is actually told to do right now.
@@ -185,6 +187,14 @@ def base_step(inputs: Inputs, solar: int) -> str:
         return STEP_CHARGE if cheap else STEP_HOUSE
     if mode == MODE_DYNAMIC_HOUSE_EXPENSIVE:
         return STEP_CHARGE if cheap else (STEP_HOUSE if expensive else STEP_IDLE)
+    if mode == MODE_DYNAMIC_SOLAR:
+        # Charge in cheap quarters, cover the house in expensive ones, and in
+        # between store the solar surplus instead of exporting it (issue #5).
+        if cheap:
+            return STEP_CHARGE
+        if expensive:
+            return STEP_HOUSE
+        return STEP_SOLAR if solar >= SOLAR_MINIMUM else STEP_IDLE
     return STEP_ECOFLOW
 
 

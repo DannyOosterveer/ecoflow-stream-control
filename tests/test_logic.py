@@ -76,6 +76,18 @@ SITUATIONS = [
      dict(mode="dynamic_house_expensive", expensive=True, grid_power=500, house_limit=600), "house", -1, 600),
     ("Dynamic + house in expensive hours, expensive but no demand: still follow the house",
      dict(mode="dynamic_house_expensive", expensive=True, grid_power=-200), "house", -1, CAPACITY),
+    ("Dynamic + solar, cheap quarter: charge",
+     dict(mode="dynamic_solar", cheap=True, grid_power=500), "charge", 500, CAPACITY),
+    ("Dynamic + solar, expensive quarter: follow the house",
+     dict(mode="dynamic_solar", expensive=True, grid_power=500), "house", -1, CAPACITY),
+    ("Dynamic + solar, ordinary quarter with surplus: charge on the surplus",
+     dict(mode="dynamic_solar", grid_power=-600, battery_power=0, charge_power=2000), "solar", 550, CAPACITY),
+    ("Dynamic + solar, ordinary quarter while charging on surplus: keep following it",
+     dict(mode="dynamic_solar", grid_power=-300, battery_power=550, current_target=550, charge_power=2000), "solar", 800, CAPACITY),
+    ("Dynamic + solar, ordinary quarter with a tiny surplus: idle",
+     dict(mode="dynamic_solar", grid_power=-80, battery_power=0, charge_power=2000), "idle", 0, 0),
+    ("Dynamic + solar, ordinary quarter at night: idle",
+     dict(mode="dynamic_solar", grid_power=400, battery_power=0), "idle", 0, 0),
     ("Cheap wins when a quarter would be both",
      dict(mode="dynamic_trade", cheap=True, expensive=True), "charge", 500, CAPACITY),
     ("Unknown mode falls back to EcoFlow itself",
@@ -244,3 +256,13 @@ def test_control_point_names_and_values_both_work():
     assert logic.control_point_option("0", named) == "none"
     assert logic.control_point_option("1", ["0", "1", "2", "3", "4"]) == "1"
     assert logic.control_point_option("1", None) == "1"
+
+
+def test_surplus_after_idle_lifts_the_limits_before_charging():
+    # Dynamic + solar: an ordinary quarter goes from idle (both limits 0) to charging on surplus.
+    solar = Decision("solar", "1", 550, CAPACITY)
+    assert plan_writes(solar, device()) == [
+        ("charge_limit", 2500),
+        ("discharge_limit", CAPACITY),
+        ("target", 550),
+    ]
