@@ -117,3 +117,25 @@ def test_frank_quarter_prices_blocks_are_read():
     schedule = planning.build_schedule(attributes, 1, 1, TZ)
     assert kinds(schedule[DAY.date()]) == ["n", "c", "e"]
     assert [slot.price for slot in schedule[DAY.date()]] == [0.31, 0.22, 0.40]
+
+
+def test_zonneplan_forecast_is_read():
+    """Zonneplan (fsaris): hourly entries with datetime and electricity_price in 1e-7 EUR/kWh."""
+    entries = []
+    for index, price in enumerate([2500000, 1200000, 4100000]):
+        start = DAY + index * timedelta(hours=1)
+        entries.append(
+            {
+                "start_date": start.isoformat(),
+                "datetime": start.astimezone(ZoneInfo("UTC")).isoformat(),
+                "electricity_price": price,
+                "electricity_price_excl_tax": price - 900000,
+                "sustainability_score": 400,
+                "tariff_group": "normal",
+            }
+        )
+    schedule = planning.build_schedule({"forecast": entries}, 4, 4, TZ)
+    kinds_of_day = kinds(schedule[DAY.date()])
+    assert len(kinds_of_day) == 12  # three hours, split into quarters
+    assert kinds_of_day == ["n"] * 4 + ["c"] * 4 + ["e"] * 4
+    assert schedule[DAY.date()][4].price == 1200000
